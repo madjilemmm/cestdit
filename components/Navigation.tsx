@@ -4,44 +4,52 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogOut, Menu, X } from "lucide-react";
-import { MODULES } from "@/lib/nav";
+import { GROUPES, MODULES } from "@/lib/nav";
 import { Marque } from "@/components/Marque";
 import { deconnexion } from "@/app/(app)/actions";
 
 type Props = { nom: string; email: string; estAdmin: boolean };
 
-function actif(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+function actif(pathname: string, href: string, aussi: string[] = []) {
+  return [href, ...aussi].some((h) => (h === "/" ? pathname === "/" : pathname === h || pathname.startsWith(h + "/")));
 }
 
 function Liste({ estAdmin, onNavigate }: { estAdmin: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const visibles = MODULES.filter((m) => !m.masque && (!m.adminSeulement || estAdmin));
   return (
-    <ul className="flex flex-col gap-1">
-      {MODULES.filter((m) => !m.adminSeulement || estAdmin).map((m) => {
-        const Icone = m.icone;
-        const estActif = actif(pathname, m.href);
+    <div className="flex flex-col gap-4">
+      {GROUPES.map((g) => {
+        const items = visibles.filter((m) => m.groupe === g);
+        if (items.length === 0) return null;
         return (
-          <li key={m.slug} className="relative">
-            {/* Le point final marque l'élément actif. */}
-            {estActif ? (
-              <span className="bg-jaune-signal absolute left-1 top-1/2 size-2.5 -translate-y-1/2 rounded-pastille" aria-hidden />
-            ) : null}
-            <Link
-              href={m.href}
-              onClick={onNavigate}
-              aria-current={estActif ? "page" : undefined}
-              className={`text-papier flex items-center gap-3 rounded-pastille py-1.5 pl-6 pr-4 text-[15px] leading-normal hover:underline hover:underline-offset-4 ${
-                estActif ? "font-extrabold" : "font-semibold"
-              }`}
-            >
-              <Icone size={20} strokeWidth={2.4} aria-hidden />
-              <span>{m.nom}</span>
-            </Link>
-          </li>
+          <div key={g || "haut"}>
+            {g ? <p className="bandeau text-gris-note mb-2 px-6">{g}</p> : null}
+            <ul className="flex flex-col gap-0.5">
+              {items.map((m) => {
+                const Icone = m.icone;
+                const estActif = actif(pathname, m.href, m.aussi);
+                return (
+                  <li key={m.slug} className="relative">
+                    {/* Le point final marque l'élément actif. */}
+                    {estActif ? <span className="bg-jaune-signal absolute left-2 top-1/2 size-2.5 -translate-y-1/2 rounded-pastille" aria-hidden /> : null}
+                    <Link
+                      href={m.href}
+                      onClick={onNavigate}
+                      aria-current={estActif ? "page" : undefined}
+                      className={`text-papier flex items-center gap-3 rounded-pastille py-1.5 pl-7 pr-4 text-[15px] leading-normal hover:underline hover:underline-offset-4 ${estActif ? "font-extrabold" : "font-semibold"}`}
+                    >
+                      <Icone size={19} strokeWidth={2.4} aria-hidden />
+                      <span>{m.nom}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         );
       })}
-    </ul>
+    </div>
   );
 }
 

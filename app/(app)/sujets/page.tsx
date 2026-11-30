@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Didascalie, DIDASCALIES } from "@/components/Didascalie";
+import { OngletsSujets } from "@/components/OngletsSujets";
 import { PageTitre } from "@/components/PageTitre";
 import { PastilleStatut } from "@/components/PastilleStatut";
 import { StickerFormat } from "@/components/StickerFormat";
@@ -42,43 +43,50 @@ export default async function PageSujets({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageTitre bandeau="On t'explique" titre="Banque de sujets">
-        Toutes les idées, avec leur angle, leur format et leur priorité. Un sujet avance ensuite dans le pipeline.
+      <PageTitre
+        titre="Sujets"
+        action={
+          <Fenetre bouton="Nouveau sujet" titre="Nouveau sujet">
+            <FormulaireAction action={creerSujet} envoyer="Créer le sujet" fermer={false}>
+              <ChampsSujet membres={membres} simple />
+            </FormulaireAction>
+          </Fenetre>
+        }
+      >
+        Toutes les idées au même endroit.
       </PageTitre>
+      <OngletsSujets actif="liste" />
 
-      <div className="mb-6">
-        <Fenetre bouton="Ajouter un sujet" titre="Nouveau sujet" large>
-          <FormulaireAction action={creerSujet} envoyer="Créer le sujet" fermer={false}>
-            <ChampsSujet membres={membres} />
-          </FormulaireAction>
-        </Fenetre>
-      </div>
-
-      <form method="get" className="carte carte-blanche mb-6 grid gap-3 !p-4 sm:grid-cols-2 lg:grid-cols-6">
-        <div className="lg:col-span-2"><label className="etiquette" htmlFor="q">Recherche</label>
-          <input id="q" name="q" defaultValue={p.q ?? ""} className="champ" /></div>
-        <div><label className="etiquette" htmlFor="statut">Étape</label>
-          <select id="statut" name="statut" defaultValue={p.statut ?? ""} className="champ"><option value="">Toutes</option>{ETAPES.map((e) => <option key={e.id} value={e.id}>{e.nom}</option>)}</select></div>
-        <div><label className="etiquette" htmlFor="format">Format</label>
-          <select id="format" name="format" defaultValue={p.format ?? ""} className="champ"><option value="">Tous</option>{FORMATS.map((f) => <option key={f.id} value={f.id}>{f.nom}</option>)}</select></div>
-        <div><label className="etiquette" htmlFor="concept">Concept</label>
-          <select id="concept" name="concept" defaultValue={p.concept ?? ""} className="champ"><option value="">Tous</option>{CONCEPTS.map((c) => <option key={c.id} value={c.id}>{c.id} · {c.nom}</option>)}</select></div>
-        <div><label className="etiquette" htmlFor="priorite">Priorité</label>
-          <select id="priorite" name="priorite" defaultValue={p.priorite ?? ""} className="champ"><option value="">Toutes</option>{PRIORITES.map((x) => <option key={x.id} value={x.id}>{x.nom}</option>)}</select></div>
-        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-6">
-          <button className="btn-primaire">Filtrer</button>
-          <Link href="/sujets" className="btn-secondaire">Réinitialiser</Link>
+      <form method="get" className="mb-6">
+        <div className="flex flex-wrap gap-2">
+          <label className="sr-only" htmlFor="q">Rechercher</label>
+          <input id="q" name="q" defaultValue={p.q ?? ""} placeholder="Rechercher un sujet…" className="champ min-w-60 flex-1" />
+          <button className="btn-primaire">Rechercher</button>
         </div>
+        <details className="mt-3" open={Boolean(p.statut || p.format || p.concept || p.priorite)}>
+          <summary className="corps-fort cursor-pointer">Plus de filtres</summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div><label className="etiquette" htmlFor="statut">Étape</label>
+              <select id="statut" name="statut" defaultValue={p.statut ?? ""} className="champ"><option value="">Toutes</option>{ETAPES.map((e) => <option key={e.id} value={e.id}>{e.nom}</option>)}</select></div>
+            <div><label className="etiquette" htmlFor="format">Format</label>
+              <select id="format" name="format" defaultValue={p.format ?? ""} className="champ"><option value="">Tous</option>{FORMATS.map((f) => <option key={f.id} value={f.id}>{f.nom}</option>)}</select></div>
+            <div><label className="etiquette" htmlFor="concept">Concept</label>
+              <select id="concept" name="concept" defaultValue={p.concept ?? ""} className="champ"><option value="">Tous</option>{CONCEPTS.map((c) => <option key={c.id} value={c.id}>{c.id} · {c.nom}</option>)}</select></div>
+            <div><label className="etiquette" htmlFor="priorite">Priorité</label>
+              <select id="priorite" name="priorite" defaultValue={p.priorite ?? ""} className="champ"><option value="">Toutes</option>{PRIORITES.map((x) => <option key={x.id} value={x.id}>{x.nom}</option>)}</select></div>
+          </div>
+          <p className="mt-3"><Link href="/sujets" className="corps-fort text-bleu-direct underline underline-offset-4">Tout effacer</Link></p>
+        </details>
       </form>
 
       {sujets.length === 0 ? (
-        <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie>
-          <p className="secondaire discret mt-2">Ajoute un sujet, ou transforme une dépêche du flux.</p></div>
+        <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie>
+          <p className="corps discret mt-2">Crée un sujet, ou fais-en un depuis une dépêche des actus.</p></div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {sujets.map((s, i) => (
             <li key={s.id}>
-              <Link href={`/sujets/${s.id}`} className="carte carte-blanche flex h-full flex-col gap-3 no-underline">
+              <Link href={`/sujets/${s.id}`} className="carte flex h-full flex-col gap-3 no-underline">
                 <div className="flex flex-wrap items-center gap-3">
                   <StickerFormat format={s.format} hauteur={30} rang={i} />
                   <PastilleStatut statut={s.statut} bloque={s.bloque} />

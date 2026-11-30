@@ -27,11 +27,8 @@ export default async function PageVoix({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageTitre bandeau="C'est toi qui l'dis." titre="Voix des jeunes">
-        Témoignages et micros-trottoirs. On ne garde une voix que si la personne a donné son autorisation de publication.
-      </PageTitre>
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <Fenetre bouton="Ajouter une voix" titre="Nouvelle voix" large>
+      <PageTitre titre="Voix des jeunes" action={
+          <Fenetre bouton="Ajouter une voix" titre="Nouvelle voix" large>
           <FormulaireAction action={ajouterVoix} envoyer="Enregistrer">
             <div className="grid gap-4 sm:grid-cols-2">
               <div><label className="etiquette" htmlFor="type">Type</label>
@@ -49,21 +46,25 @@ export default async function PageVoix({ searchParams }: { searchParams: Promise
             </label>
           </FormulaireAction>
         </Fenetre>
-        <Link href="/voix-des-jeunes" className={`pastille !min-h-9 !px-4 !text-[14px] ${!type ? "pastille-encre" : ""}`}>Toutes</Link>
-        <Link href="/voix-des-jeunes?type=temoignage" className={`pastille !min-h-9 !px-4 !text-[14px] ${type === "temoignage" ? "pastille-encre" : ""}`}>Témoignages</Link>
-        <Link href="/voix-des-jeunes?type=micro_trottoir" className={`pastille !min-h-9 !px-4 !text-[14px] ${type === "micro_trottoir" ? "pastille-encre" : ""}`}>Micros-trottoirs</Link>
+        }>
+        Témoignages et micros-trottoirs, avec autorisation de publication.
+      </PageTitre>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        
+        <Link href="/voix-des-jeunes" className="onglet" aria-current={!type ? "page" : undefined}>Toutes</Link>
+        <Link href="/voix-des-jeunes?type=temoignage" className="onglet" aria-current={type === "temoignage" ? "page" : undefined}>Témoignages</Link>
+        <Link href="/voix-des-jeunes?type=micro_trottoir" className="onglet" aria-current={type === "micro_trottoir" ? "page" : undefined}>Micros-trottoirs</Link>
       </div>
 
-      {voix.length === 0 ? <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
+      {voix.length === 0 ? <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
         <ul className="grid gap-6 md:grid-cols-2">
           {voix.map((v, i) => (
             <li key={v.id} className="flex flex-col">
               {/* A · La Tribune : la parole posée sur un pupitre (plus étroit en bas), carton nominatif dessous. */}
-              <blockquote className={`${PUPITRES[i % PUPITRES.length]} text-encre citation rounded-t-[var(--rayon-carte)] px-6 pb-6 pt-5`}
-                style={{ clipPath: "polygon(0 0, 100% 0, 94% 100%, 6% 100%)" }}>
+              <blockquote className={`${PUPITRES[i % PUPITRES.length]} text-encre citation rounded-carte px-6 py-6`}>
                 «&nbsp;{v.texte}&nbsp;»
               </blockquote>
-              <div className="bg-encre text-papier corps-fort rounded-carte -mt-1 flex flex-wrap items-center justify-between gap-3 self-start px-4 py-2">
+              <div className="bg-encre text-papier corps-fort rounded-carte mt-3 flex flex-wrap items-center justify-between gap-3 self-start px-4 py-2">
                 <span>{v.prenom}, {v.age} ans · {v.ville}</span>
                 <span className="pastille !min-h-5 !text-[12px]">{v.type === "temoignage" ? "Témoignage" : "Micro-trottoir"}</span>
               </div>

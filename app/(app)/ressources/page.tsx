@@ -43,11 +43,11 @@ export default async function PageRessources() {
   await exigerProfil();
   return (
     <>
-      <PageTitre bandeau="La marque en bref" titre="Ressources de marque">
-        La charte et les fichiers officiels. On ne les redessine jamais : on les télécharge, on les pose, c&apos;est tout.
+      <PageTitre titre="Ressources de marque">
+        La charte et les fichiers officiels, à télécharger tels quels.
       </PageTitre>
 
-      <section className="carte carte-blanche mb-8 flex flex-wrap items-center justify-between gap-4">
+      <section className="carte mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="titre-carte mb-1">Charte graphique</h2>
           <p className="corps discret">Couleurs, typographies, logo, formats, ton. Le document de référence.</p>
@@ -64,7 +64,7 @@ export default async function PageRessources() {
               {g.fichiers.map((f) => {
                 const h = Math.min(120, Math.round(240 / f.ratio));
                 return (
-                  <li key={f.fichier} className="carte carte-blanche flex flex-col gap-3 !p-4">
+                  <li key={f.fichier} className="carte flex flex-col gap-3 !p-4">
                     <div className={`${FOND[f.fond]} rounded-champ flex min-h-36 items-center justify-center p-5`}>
                       <Image src={`/brand/${f.fichier}`} alt={`${g.titre} — ${f.nom}`} width={Math.round(h * f.ratio)} height={h} unoptimized style={{ maxWidth: "100%", height: "auto" }} />
                     </div>

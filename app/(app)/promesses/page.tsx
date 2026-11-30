@@ -30,16 +30,8 @@ export default async function PagePromesses({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageTitre bandeau="Prédit." titre="Tracker de promesses">
-        Ce qui a été promis, par qui, quand, et où ça en est. Chaque promesse a ses sources.
-      </PageTitre>
-
-      <section className="bg-encre text-papier rounded-carte mb-8 flex flex-wrap items-start justify-around gap-6 p-6" aria-label="Bilan">
-        {STATUTS.map((s) => <div key={s.id} className="text-papier"><Point valeur={compte(s.id)} libelle={s.nom} taille={84} /></div>)}
-      </section>
-
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <Fenetre bouton="Suivre une promesse" titre="Nouvelle promesse" large>
+      <PageTitre titre="Tracker de promesses" action={
+          <Fenetre bouton="Suivre une promesse" titre="Nouvelle promesse" large>
           <FormulaireAction action={ajouterPromesse} envoyer="Suivre">
             <div><label className="etiquette" htmlFor="promesse">La promesse (mot pour mot, si possible)</label><textarea id="promesse" name="promesse" rows={3} required className="champ" /></div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -54,20 +46,30 @@ export default async function PagePromesses({ searchParams }: { searchParams: Pr
             <div><label className="etiquette" htmlFor="notes">Notes</label><textarea id="notes" name="notes" rows={2} className="champ" /></div>
           </FormulaireAction>
         </Fenetre>
-        <Link href="/promesses" className={`pastille !min-h-9 !px-4 !text-[14px] ${!statut ? "pastille-encre" : ""}`}>Toutes</Link>
-        {STATUTS.map((s) => <Link key={s.id} href={`/promesses?statut=${s.id}`} className={`pastille !min-h-9 !px-4 !text-[14px] ${statut === s.id ? "pastille-encre" : ""}`}>{s.nom}</Link>)}
+        }>
+        Ce qui a été promis, et où ça en est.
+      </PageTitre>
+
+      <section className="bg-encre text-papier rounded-carte mb-8 flex flex-wrap items-start justify-around gap-6 p-6" aria-label="Bilan">
+        {STATUTS.map((s) => <div key={s.id} className="text-papier"><Point valeur={compte(s.id)} libelle={s.nom} taille={84} /></div>)}
+      </section>
+
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        
+        <Link href="/promesses" className="onglet" aria-current={!statut ? "page" : undefined}>Toutes</Link>
+        {STATUTS.map((s) => <Link key={s.id} href={`/promesses?statut=${s.id}`} className="onglet" aria-current={statut === s.id ? "page" : undefined}>{s.nom}</Link>)}
       </div>
 
-      {liste.length === 0 ? <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
+      {liste.length === 0 ? <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
         <ul className="flex flex-col gap-4">
           {liste.map((p) => {
             const sources = (p.sources as { titre: string; url: string | null }[]) ?? [];
             return (
-              <li key={p.id} className="carte carte-blanche relative flex flex-col gap-3">
+              <li key={p.id} className="carte relative flex flex-col gap-3">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="bandeau mb-2">{formaterDate(p.date_promesse)} · {p.auteur}{p.fonction_auteur ? `, ${p.fonction_auteur}` : ""}</p>
-                    <p className="citation">«&nbsp;{p.promesse}&nbsp;»</p>
+                    <p className="citation-douce">«&nbsp;{p.promesse}&nbsp;»</p>
                   </div>
                   {p.statut === "tenue" ? <Tampon animer={false}>Tenue</Tampon> : null}
                   {p.statut === "abandonnee" ? <Tampon ton="orange" animer={false}>Abandonnée</Tampon> : null}

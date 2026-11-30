@@ -15,7 +15,7 @@ export function BoutonRetirer({ id, nom }: { id: string; nom: string }) {
       </button>
       <dialog
         ref={dialogue}
-        className="bg-papier text-encre rounded-carte border-encre m-auto w-[min(440px,calc(100vw-32px))] border-2 p-6 backdrop:bg-encre/60"
+        className="bg-papier text-encre rounded-carte border-trait-papier m-auto w-[min(440px,calc(100vw-32px))] border-2 p-6 backdrop:bg-encre/60"
       >
         <h2 className="titre-section mb-3">Retirer {nom} ?</h2>
         <p className="corps mb-6">

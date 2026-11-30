@@ -26,10 +26,10 @@ export default async function ModuleAVenir({ params }: { params: Promise<Params>
   if (!m) notFound();
   return (
     <>
-      <PageTitre bandeau="À venir" titre={m.nom}>
+      <PageTitre titre={m.nom}>
         {m.aQuoiCaSert}
       </PageTitre>
-      <div className="carte carte-blanche">
+      <div className="carte">
         <p className="corps mb-3">Ce module arrive dans une prochaine étape.</p>
         <Didascalie>{DIDASCALIES.vide}</Didascalie>
       </div>

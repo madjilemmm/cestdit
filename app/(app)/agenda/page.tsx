@@ -29,11 +29,8 @@ export default async function PageAgenda({ searchParams }: { searchParams: Promi
   const lignes = data ?? [];
   return (
     <>
-      <PageTitre bandeau="Les dates à ne pas rater" titre="Agenda politique">
-        Votes, débats, élections, échéances. Saisie à la main pour l&apos;instant : aucune source gratuite fiable d&apos;import n&apos;est branchée.
-      </PageTitre>
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <Fenetre bouton="Ajouter une date" titre="Nouvelle date" large>
+      <PageTitre titre="Agenda politique" action={
+          <Fenetre bouton="Ajouter une date" titre="Nouvelle date" large>
           <FormulaireAction action={ajouterEvenement} envoyer="Ajouter">
             <div className="grid gap-4 sm:grid-cols-2">
               <div><label className="etiquette" htmlFor="titre">Titre</label><input id="titre" name="titre" required className="champ" placeholder="Vote du budget à l'Assemblée" /></div>
@@ -47,13 +44,18 @@ export default async function PageAgenda({ searchParams }: { searchParams: Promi
             <div><label className="etiquette" htmlFor="description">Pourquoi ça compte</label><textarea id="description" name="description" rows={3} className="champ" /></div>
           </FormulaireAction>
         </Fenetre>
-        <Link href="/agenda" className={`pastille !min-h-9 !px-4 !text-[14px] ${passe !== "1" ? "pastille-encre" : ""}`}>À venir</Link>
-        <Link href="/agenda?passe=1" className={`pastille !min-h-9 !px-4 !text-[14px] ${passe === "1" ? "pastille-encre" : ""}`}>Passées</Link>
+        }>
+        Les dates à ne pas rater : votes, débats, élections.
+      </PageTitre>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        
+        <Link href="/agenda" className="onglet" aria-current={passe !== "1" ? "page" : undefined}>À venir</Link>
+        <Link href="/agenda?passe=1" className="onglet" aria-current={passe === "1" ? "page" : undefined}>Passées</Link>
       </div>
-      {lignes.length === 0 ? <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
+      {lignes.length === 0 ? <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
         <ul className="flex flex-col gap-3">
           {lignes.map((e) => (
-            <li key={e.id} className="carte carte-blanche flex flex-wrap items-start justify-between gap-4 !p-5">
+            <li key={e.id} className="carte flex flex-wrap items-start justify-between gap-4 !p-5">
               <div className="min-w-0 flex-1">
                 <p className="bandeau mb-1">{TYPES_AGENDA.find((t) => t.id === e.type)?.nom} · {formaterDateHeure(e.date_debut)}</p>
                 <h2 className="titre-carte mb-1">{e.titre}</h2>

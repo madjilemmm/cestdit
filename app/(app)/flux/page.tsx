@@ -75,120 +75,112 @@ export default async function PageFlux({
 
   return (
     <>
-      <PageTitre bandeau="Ils l'ont dit" titre="Flux d'actualité">
-        Les dépêches politiques du moment, triées par pertinence. Le score vient de règles simples (pas d&apos;IA) :
-        mots-clés jeunes et institutionnels, nombre de médias qui en parlent, fraîcheur.
+      <PageTitre titre="Actus du jour" action={<BoutonActualiser />}>
+        Les dépêches politiques, les plus utiles en premier.
       </PageTitre>
 
-      <div className="mb-6"><BoutonActualiser /></div>
-
-      <nav aria-label="Statut" className="mb-4 flex flex-wrap gap-2">
+      <nav aria-label="Statut" className="onglets mb-5">
         {ONGLETS.map((o) => (
-          <Link key={o.id} href={lien({ statut: o.id, limite: "" })}
-            className={`pastille !min-h-9 !px-4 !text-[14px] ${statut === o.id ? "pastille-encre" : ""}`}
-            aria-current={statut === o.id ? "page" : undefined}>
+          <Link key={o.id} href={lien({ statut: o.id, limite: "" })} className="onglet" aria-current={statut === o.id ? "page" : undefined}>
             {o.nom}
           </Link>
         ))}
       </nav>
 
-      <form method="get" className="carte carte-blanche mb-6 grid gap-3 !p-4 sm:grid-cols-2 lg:grid-cols-6">
+      <form method="get" className="mb-6">
         <input type="hidden" name="statut" value={statut} />
-        <div className="lg:col-span-2">
-          <label htmlFor="q" className="etiquette">Recherche</label>
-          <input id="q" name="q" defaultValue={p.q ?? ""} placeholder="Un mot, un nom…" className="champ" />
+        <div className="flex flex-wrap gap-2">
+          <label className="sr-only" htmlFor="q">Rechercher</label>
+          <input id="q" name="q" defaultValue={p.q ?? ""} placeholder="Rechercher un mot, un nom…" className="champ min-w-60 flex-1" />
+          <button type="submit" className="btn-primaire">Rechercher</button>
         </div>
-        <div>
-          <label htmlFor="source" className="etiquette">Source</label>
-          <select id="source" name="source" defaultValue={p.source ?? ""} className="champ">
-            <option value="">Toutes</option>
-            {(sources ?? []).map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="format" className="etiquette">Format</label>
-          <select id="format" name="format" defaultValue={p.format ?? ""} className="champ">
-            <option value="">Tous</option>
-            {FORMATS.map((f) => <option key={f.id} value={f.id}>{f.nom}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="periode" className="etiquette">Période</label>
-          <select id="periode" name="periode" defaultValue={p.periode ?? ""} className="champ">
-            <option value="">Tout</option>
-            <option value="24h">24 heures</option>
-            <option value="3j">3 jours</option>
-            <option value="7j">7 jours</option>
-            <option value="30j">30 jours</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="tri" className="etiquette">Trier par</label>
-          <select id="tri" name="tri" defaultValue={tri} className="champ">
-            <option value="score">Pertinence</option>
-            <option value="date">Date</option>
-          </select>
-        </div>
-        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-6">
-          <button type="submit" className="btn-primaire">Filtrer</button>
-          <Link href={lien({ q: "", source: "", format: "", periode: "", tri: "", limite: "" })} className="btn-secondaire">Réinitialiser</Link>
-        </div>
+        <details className="mt-3" open={Boolean(p.source || p.format || p.periode || p.tri === "date")}>
+          <summary className="corps-fort cursor-pointer">Plus de filtres</summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label htmlFor="source" className="etiquette">Média</label>
+              <select id="source" name="source" defaultValue={p.source ?? ""} className="champ">
+                <option value="">Tous</option>
+                {(sources ?? []).map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="format" className="etiquette">Format</label>
+              <select id="format" name="format" defaultValue={p.format ?? ""} className="champ">
+                <option value="">Tous</option>
+                {FORMATS.map((f) => <option key={f.id} value={f.id}>{f.nom}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="periode" className="etiquette">Quand</label>
+              <select id="periode" name="periode" defaultValue={p.periode ?? ""} className="champ">
+                <option value="">Tout</option>
+                <option value="24h">Dernières 24 h</option>
+                <option value="3j">3 jours</option>
+                <option value="7j">7 jours</option>
+                <option value="30j">30 jours</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="tri" className="etiquette">Trier par</label>
+              <select id="tri" name="tri" defaultValue={tri} className="champ">
+                <option value="score">Les plus utiles</option>
+                <option value="date">Les plus récentes</option>
+              </select>
+            </div>
+          </div>
+          <p className="mt-3"><Link href={lien({ q: "", source: "", format: "", periode: "", tri: "", limite: "" })} className="corps-fort text-bleu-direct underline underline-offset-4">Tout effacer</Link></p>
+        </details>
       </form>
 
       {liste.length === 0 ? (
-        <div className="carte carte-blanche">
+        <div className="carte">
           <Didascalie>{statut === "nouvelle" ? DIDASCALIES.aucuneDepeche : DIDASCALIES.vide}</Didascalie>
-          {statut === "nouvelle" ? <p className="secondaire discret mt-2">Clique sur « Actualiser » pour aller chercher les dépêches.</p> : null}
+          {statut === "nouvelle" ? <p className="corps discret mt-2">Clique sur « Actualiser » pour aller chercher les dépêches.</p> : null}
         </div>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-3">
           {liste.map((d, i) => {
             const chaud = d.nb_sources >= seuilChaud;
             return (
-              <li key={d.id} className="carte carte-blanche flex flex-col gap-4 sm:flex-row">
-                <div className="flex shrink-0 flex-row items-center gap-3 sm:w-28 sm:flex-col sm:items-center">
-                  <Point valeur={Math.round(d.score)} libelle="points" taille={64} />
-                </div>
+              <li key={d.id} className="carte flex flex-col gap-4 sm:flex-row sm:items-start">
+                <Point valeur={Math.round(d.score)} libelle="" taille={52} />
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-3">
-                    <StickerFormat format={d.format_suggere} hauteur={30} rang={i} />
-                    {chaud ? (
-                      <span className="surligne texte-fort inline-block px-2" style={{ transform: "rotate(var(--rotation-surligneur))" }}>
-                        Sujet chaud · {d.nb_sources} sources
-                      </span>
-                    ) : null}
-                    <span className="secondaire discret">{formaterDate(d.publiee_le, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                    <span className="source">{d.sources_flux?.nom ?? "Source inconnue"} · {formaterDate(d.publiee_le, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                    {chaud ? <span className="surligne texte-fort">{d.nb_sources} médias en parlent</span> : null}
                   </div>
-                  <h2 className="titre-carte mb-2">{d.titre}</h2>
-                  {d.resume ? <p className="corps discret mb-3 line-clamp-3">{d.resume}</p> : null}
+                  <h2 className="titre-carte mb-2">
+                    <a href={d.lien} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-2 no-underline hover:underline">
+                      {d.titre}<ExternalLink size={14} strokeWidth={2.4} aria-label="Ouvrir l'article" className="mt-1.5 shrink-0" />
+                    </a>
+                  </h2>
+                  {d.resume ? <p className="corps discret mb-3 line-clamp-2">{d.resume}</p> : null}
                   <div className="flex flex-wrap items-center gap-2">
                     {statut === "nouvelle" || statut === "veille" ? (
                       <form action={transformer}>
                         <input type="hidden" name="id" value={d.id} />
-                        <button className="btn-primaire !min-h-10 !px-4 !text-[14px]"><Lightbulb size={16} strokeWidth={2.4} aria-hidden />Transformer en sujet</button>
+                        <button className="btn-primaire !min-h-10 !px-4 !text-[14px]"><Lightbulb size={16} strokeWidth={2.4} aria-hidden />Faire un sujet</button>
                       </form>
                     ) : null}
                     {statut === "transformee" && d.sujet_id ? <Link href={`/sujets/${d.sujet_id}`} className="btn-secondaire !min-h-10 !px-4 !text-[14px]">Voir le sujet</Link> : null}
                     {statut === "nouvelle" ? (
                       <form action={mettreEnVeille}><input type="hidden" name="id" value={d.id} />
-                        <button className="btn-secondaire !min-h-10 !px-4 !text-[14px]"><Eye size={16} strokeWidth={2.4} aria-hidden />À garder en veille</button></form>
+                        <button className="btn-secondaire !min-h-10 !px-4 !text-[14px]"><Eye size={16} strokeWidth={2.4} aria-hidden />Plus tard</button></form>
                     ) : null}
                     {statut === "nouvelle" || statut === "veille" ? (
                       <form action={ignorer}><input type="hidden" name="id" value={d.id} />
-                        <button className="btn-secondaire !min-h-10 !px-4 !text-[14px]"><EyeOff size={16} strokeWidth={2.4} aria-hidden />Ignorer</button></form>
+                        <button className="btn-secondaire !min-h-10 !px-4 !text-[14px]"><EyeOff size={16} strokeWidth={2.4} aria-hidden />Pas pour nous</button></form>
                     ) : null}
                     {statut === "ignoree" || statut === "veille" ? (
                       <form action={remettreAuFlux}><input type="hidden" name="id" value={d.id} />
-                        <button className="btn-secondaire !min-h-10 !px-4 !text-[14px]"><Undo2 size={16} strokeWidth={2.4} aria-hidden />Remettre au flux</button></form>
+                        <button className="btn-secondaire !min-h-10 !px-4 !text-[14px]"><Undo2 size={16} strokeWidth={2.4} aria-hidden />Remettre</button></form>
                     ) : null}
-                    <ChoixFormat id={d.id} valeur={d.format_suggere} />
+                    <span className="ml-auto flex items-center gap-3">
+                      <StickerFormat format={d.format_suggere} hauteur={28} rang={i} />
+                      <ChoixFormat id={d.id} valeur={d.format_suggere} />
+                    </span>
                   </div>
-                  <p className="source mt-3 flex flex-wrap items-center gap-2">
-                    Source : {d.sources_flux?.nom ?? "inconnue"} ·
-                    <a href={d.lien} target="_blank" rel="noopener noreferrer" className="text-bleu-direct inline-flex items-center gap-1 underline underline-offset-2">
-                      Lire l&apos;article <ExternalLink size={12} strokeWidth={2.4} aria-hidden />
-                    </a>
-                  </p>
                 </div>
               </li>
             );
@@ -202,7 +194,7 @@ export default async function PageFlux({
         </div>
       ) : null}
       <p className="secondaire discret mt-8">
-        <Link href="/flux/sources" className="underline underline-offset-4">Gérer les sources RSS</Link>
+        <Link href="/flux/sources" className="underline underline-offset-4">Choisir les médias suivis</Link>
       </p>
     </>
   );

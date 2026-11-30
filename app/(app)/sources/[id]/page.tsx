@@ -39,9 +39,8 @@ export default async function PageSourcesContenu({ params }: { params: Promise<{
     <>
       <p className="mb-3"><Link href="/sources" className="corps-fort text-bleu-direct underline underline-offset-4">← Sources &amp; fact-checking</Link>
         {" · "}<Link href={`/sujets/${s.id}`} className="corps-fort text-bleu-direct underline underline-offset-4">Fiche du sujet</Link></p>
-      <PageTitre bandeau="Sources" titre={s.titre}>
-        Une citation entre « guillemets » est <strong>mot pour mot</strong>, avec le nom, la fonction, la date et la source.
-        Sans la phrase exacte, pas de guillemets.
+      <PageTitre titre={s.titre}>
+        Ajoute les sources. Une citation entre « » doit être mot pour mot.
       </PageTitre>
 
       <div className="grid gap-5 lg:grid-cols-3">
@@ -74,12 +73,12 @@ export default async function PageSourcesContenu({ params }: { params: Promise<{
           </div>
 
           {liste.length === 0 ? (
-            <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie>
+            <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie>
               <p className="secondaire discret mt-2">Il faut au moins une source pour valider ce contenu.</p></div>
           ) : (
             <ul className="flex flex-col gap-4">
               {liste.map((x) => (
-                <li key={x.id} className="carte carte-blanche flex flex-col gap-3">
+                <li key={x.id} className="carte flex flex-col gap-3">
                   {x.citation ? (
                     <>
                       {/* A · La Tribune : la citation posée sur un pupitre, carton nominatif à côté. */}
@@ -112,7 +111,7 @@ export default async function PageSourcesContenu({ params }: { params: Promise<{
         </section>
 
         <aside className="flex flex-col gap-4" aria-labelledby="t-verif">
-          <section className="carte carte-blanche">
+          <section className="carte">
             <h2 id="t-verif" className="titre-carte mb-3">Vérification</h2>
             {s.verifie_par ? (
               <div className="mb-4 flex flex-col items-start gap-3">
@@ -126,7 +125,7 @@ export default async function PageSourcesContenu({ params }: { params: Promise<{
             </BoutonAction>
             <p className="secondaire discret mt-4">Coche seulement si tu as relu chaque chiffre et chaque citation face à sa source.</p>
           </section>
-          <section className="bg-rose-bulle rounded-carte p-4" style={{ transform: "rotate(var(--rotation-sticker))" }}>
+          <section className="bg-rose-bulle rounded-carte p-4">
             <p className="sticker-texte">Traduction :</p>
             <p className="corps-fort mt-1">Pas de source + pas de vérification = pas de « Validé ». La base de données refuse.</p>
           </section>

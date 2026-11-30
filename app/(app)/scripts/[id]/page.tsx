@@ -21,8 +21,8 @@ export default async function PageScript({ params }: { params: Promise<{ id: str
     <>
       <p className="mb-3"><Link href="/scripts" className="corps-fort text-bleu-direct underline underline-offset-4">← Scripts</Link>
         {" · "}<Link href={`/sujets/${s.id}`} className="corps-fort text-bleu-direct underline underline-offset-4">Fiche du sujet</Link></p>
-      <PageTitre bandeau="Compte rendu (pas très) intégral" titre={s.titre}>
-        Trois temps, toujours dans cet ordre.
+      <PageTitre titre={s.titre}>
+        Écris dans l'ordre : Ils l'ont dit, On t'explique, C'est dit.
       </PageTitre>
       <EditeurScript
         sujetId={s.id}

@@ -22,8 +22,8 @@ export default async function PageEquipe() {
 
   return (
     <>
-      <PageTitre bandeau="Réservé aux admins" titre="Équipe">
-        Invite, retire, donne les rôles. Un « admin » gère l&apos;équipe et les paramètres. Un « membre » fait tout le reste.
+      <PageTitre titre="Équipe">
+        Invite, retire, donne les rôles.
       </PageTitre>
 
       <div className="flex flex-col gap-8">
@@ -39,7 +39,7 @@ export default async function PageEquipe() {
                 const estMoi = m.id === moi.id;
                 const nom = m.nom?.trim() || m.email.split("@")[0];
                 return (
-                  <li key={m.id} className="carte carte-blanche flex flex-wrap items-center justify-between gap-4 !p-5">
+                  <li key={m.id} className="carte flex flex-wrap items-center justify-between gap-4 !p-5">
                     <div className="min-w-0">
                       <p className="corps-fort truncate">
                         {nom} {estMoi ? <span className="secondaire discret">(toi)</span> : null}

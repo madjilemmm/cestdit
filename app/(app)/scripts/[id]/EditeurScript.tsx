@@ -23,12 +23,12 @@ export function EditeurScript({ sujetId, modifieLe, valeurs }: Props) {
       <input type="hidden" name="sujet_id" value={sujetId} />
       <input type="hidden" name="modifie_le" value={modifieLe} />
       {BLOCS.map((b) => (
-        <section key={b.cle} className="carte carte-blanche relative">
+        <section key={b.cle} className="carte relative">
           <p className="bandeau mb-2">{b.titre}</p>
           <div className="double-regle mb-3" aria-hidden />
           <p className="secondaire discret mb-3">{b.aide}</p>
           {b.cle === "on_texplique" ? (
-            <span className="bg-rose-bulle sticker-texte absolute right-4 top-4 rounded-champ px-3 py-1" style={{ transform: "rotate(var(--rotation-sticker-alt))" }}>Traduction :</span>
+            <span className="bg-rose-bulle sticker-texte absolute right-4 top-4 rounded-champ px-3 py-1">Traduction :</span>
           ) : null}
           <textarea
             name={b.cle} rows={9} aria-label={b.titre} className="champ compte-rendu"

@@ -33,7 +33,7 @@ export default async function PagePluralisme() {
       .eq("statut", "publie").gte("modifie_le", depuis).order("modifie_le", { ascending: false }),
   ]);
   const listeCamps = (camps ?? []) as Camp[];
-  const contenus = (data ?? []) as unknown as Contenu[];
+  const contenus = ((data ?? []) as unknown as Contenu[]).map((c) => ({ ...c, contenu_acteurs: c.contenu_acteurs ?? [] }));
 
   // Une « citation » = un parti ou une personnalité tagué dans un contenu publié.
   const parCamp = new Map<string, number>();
@@ -57,9 +57,8 @@ export default async function PagePluralisme() {
 
   return (
     <>
-      <PageTitre bandeau="On compte" titre="Baromètre de pluralisme">
-        Qui on cite, sur les {jours} derniers jours. Un point = une citation dans un contenu publié.
-        Les couleurs tournent chaque semaine : aucune n&apos;appartient à un camp.
+      <PageTitre titre="Baromètre de pluralisme">
+        Qui on cite, et si l'équilibre tient. Un point = une citation.
       </PageTitre>
 
       {alertes.length > 0 ? (
@@ -97,12 +96,12 @@ export default async function PagePluralisme() {
 
       <section className="mb-8" aria-labelledby="t-tags">
         <h2 id="t-tags" className="titre-section mb-3">Contenus publiés</h2>
-        {contenus.length === 0 ? <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie>
+        {contenus.length === 0 ? <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie>
           <p className="secondaire discret mt-2">Dès qu&apos;un contenu passe en « Publié », tague ici ceux qu&apos;il cite (depuis sa fiche).</p></div> : (
           <ul className="flex flex-col gap-3">
             {contenus.map((c) => (
               <li key={c.id}>
-                <Link href={`/sujets/${c.id}`} className="carte carte-blanche flex flex-wrap items-center justify-between gap-3 no-underline !p-5">
+                <Link href={`/sujets/${c.id}`} className="carte flex flex-wrap items-center justify-between gap-3 no-underline !p-5">
                   <span className="titre-carte">{c.titre}</span>
                   {c.contenu_acteurs.length === 0
                     ? <span className="pastille pastille-jaune">À tagguer</span>
@@ -136,7 +135,7 @@ export default async function PagePluralisme() {
             </FormulaireAction>
           </Fenetre>
         </div>
-        <details className="carte carte-blanche">
+        <details className="carte">
           <summary className="titre-carte flex cursor-pointer items-center gap-2"><Scale size={20} strokeWidth={2.4} aria-hidden />Voir et classer ({(acteurs ?? []).length})</summary>
           <ul className="mt-4 flex flex-col gap-2">
             {(acteurs ?? []).map((a) => (

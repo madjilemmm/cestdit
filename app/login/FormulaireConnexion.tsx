@@ -23,7 +23,7 @@ export function FormulaireConnexion({ lienInvalide }: { lienInvalide: boolean })
 
   if (etat?.ok) {
     return (
-      <div className="carte flex flex-col items-center gap-3 py-10 text-center" role="status">
+      <div className="carte !bg-papier flex flex-col items-center gap-3 py-10 text-center" role="status">
         <span className="anim-point bg-jaune-signal block size-14 rounded-pastille" aria-hidden />
         <p className="titre-carte">C&apos;est dit.</p>
         <p className="didascalie discret">(Murmures.)</p>
@@ -32,7 +32,7 @@ export function FormulaireConnexion({ lienInvalide }: { lienInvalide: boolean })
   }
 
   return (
-    <form action={action} className="carte flex flex-col gap-5" noValidate>
+    <form action={action} className="carte !bg-papier flex flex-col gap-5" noValidate>
       <h1 className="titre-section">Connexion</h1>
 
       {lienInvalide && !etat?.erreur ? (

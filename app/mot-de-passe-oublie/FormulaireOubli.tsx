@@ -11,7 +11,7 @@ export function FormulaireOubli() {
 
   if (etat?.envoye) {
     return (
-      <div className="carte flex flex-col items-start gap-4">
+      <div className="carte !bg-papier flex flex-col items-start gap-4">
         <Tampon>Inscrit au compte rendu</Tampon>
         <p className="corps">
           Si cette adresse fait partie de l&apos;équipe, un email arrive dans quelques minutes. Clique sur le lien
@@ -23,7 +23,7 @@ export function FormulaireOubli() {
   }
 
   return (
-    <form action={action} className="carte flex flex-col gap-5" noValidate>
+    <form action={action} className="carte !bg-papier flex flex-col gap-5" noValidate>
       <h1 className="titre-section">Mot de passe oublié</h1>
       <p className="corps">Écris ton email. On t&apos;envoie un lien pour en choisir un nouveau.</p>
       {etat?.erreur ? <MessageErreur>{etat.erreur}</MessageErreur> : null}

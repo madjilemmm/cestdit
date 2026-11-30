@@ -23,11 +23,8 @@ export default async function PageAudience({ searchParams }: { searchParams: Pro
   const questions = data ?? [];
   return (
     <>
-      <PageTitre bandeau="Le dernier mot, c'est toi" titre="Questions de l'audience">
-        Les questions reçues en commentaires et en messages. Une bonne question peut devenir un sujet.
-      </PageTitre>
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <Fenetre bouton="Noter une question" titre="Nouvelle question">
+      <PageTitre titre="Questions de l'audience" action={
+          <Fenetre bouton="Noter une question" titre="Nouvelle question">
           <FormulaireAction action={ajouterQuestion} envoyer="Ajouter">
             <div><label className="etiquette" htmlFor="texte">La question, telle qu&apos;elle est posée</label><textarea id="texte" name="texte" rows={3} required className="champ" /></div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -38,13 +35,18 @@ export default async function PageAudience({ searchParams }: { searchParams: Pro
             <div><label className="etiquette" htmlFor="lien">Lien du commentaire (facultatif)</label><input id="lien" name="lien" type="url" className="champ" /></div>
           </FormulaireAction>
         </Fenetre>
-        {ONGLETS.map((o) => <Link key={o.id} href={`/audience?statut=${o.id}`} className={`pastille !min-h-9 !px-4 !text-[14px] ${statut === o.id ? "pastille-encre" : ""}`}>{o.nom}</Link>)}
+        }>
+        Les questions reçues en commentaires et en messages.
+      </PageTitre>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        
+        {ONGLETS.map((o) => <Link key={o.id} href={`/audience?statut=${o.id}`} className="onglet" aria-current={statut === o.id ? "page" : undefined}>{o.nom}</Link>)}
       </div>
-      {questions.length === 0 ? <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
+      {questions.length === 0 ? <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
         <ul className="flex flex-col gap-4">
           {questions.map((q) => (
-            <li key={q.id} className="carte carte-blanche flex flex-col gap-3">
-              <p className="citation">«&nbsp;{q.texte}&nbsp;»</p>
+            <li key={q.id} className="carte flex flex-col gap-3">
+              <p className="citation-douce">«&nbsp;{q.texte}&nbsp;»</p>
               <p className="secondaire discret">
                 {q.pseudo ? `${q.pseudo} · ` : ""}{plateformePar(q.plateforme)?.nom ? `${plateformePar(q.plateforme)?.nom} · ` : ""}{formaterDate(q.created_at)}
                 {q.lien ? <> · <a href={q.lien} target="_blank" rel="noopener noreferrer" className="text-bleu-direct underline">Voir le commentaire</a></> : null}

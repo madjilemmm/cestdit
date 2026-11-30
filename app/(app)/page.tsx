@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CalendarDays, Lightbulb, Rss } from "lucide-react";
 import { Didascalie, DIDASCALIES } from "@/components/Didascalie";
 import { PageTitre } from "@/components/PageTitre";
 import { PastilleStatut } from "@/components/PastilleStatut";
-import { Point } from "@/components/Point";
 import { StickerFormat } from "@/components/StickerFormat";
 import { formaterDate, formaterDateHeure, plateformePar } from "@/lib/constantes";
 import { aujourdhuiParis, ajouterJours, lundiDe } from "@/lib/dates";
@@ -38,20 +38,28 @@ export default async function TableauDeBord() {
 
   return (
     <>
-      <PageTitre bandeau="Compte rendu (pas très) intégral" titre={prenom ? `Salut ${prenom}.` : "Salut."}>
-        Voilà où en est le média aujourd&apos;hui.
+      <PageTitre titre={prenom ? `Salut ${prenom}.` : "Salut."}>
+        Qu&apos;est-ce qu&apos;on fait aujourd&apos;hui ?
       </PageTitre>
 
-      <section className="mb-8 flex flex-wrap items-start justify-around gap-6" aria-label="Chiffres clés">
-        <Point valeur={nbNouvelles.count ?? 0} libelle="dépêches à trier" />
-        <Point valeur={nbEnCours.count ?? 0} libelle="sujets en cours" />
-        <Point valeur={pubs.length} libelle="publications cette semaine" />
-        <Point valeur={bloquesListe.length} libelle="contenus bloqués" />
+      <section className="mb-10 grid gap-4 md:grid-cols-3" aria-label="Actions rapides">
+        <Link href="/flux" className="carte flex items-center gap-4 no-underline">
+          <span className="bg-jaune-signal flex size-12 shrink-0 items-center justify-center rounded-pastille"><Rss size={22} strokeWidth={2.4} aria-hidden /></span>
+          <span><span className="titre-carte block">Trier les actus</span><span className="secondaire discret">{nbNouvelles.count ?? 0} dépêche{(nbNouvelles.count ?? 0) > 1 ? "s" : ""} à regarder</span></span>
+        </Link>
+        <Link href="/sujets" className="carte flex items-center gap-4 no-underline">
+          <span className="bg-jaune-signal flex size-12 shrink-0 items-center justify-center rounded-pastille"><Lightbulb size={22} strokeWidth={2.4} aria-hidden /></span>
+          <span><span className="titre-carte block">Mes sujets</span><span className="secondaire discret">{nbEnCours.count ?? 0} en cours</span></span>
+        </Link>
+        <Link href="/calendrier" className="carte flex items-center gap-4 no-underline">
+          <span className="bg-jaune-signal flex size-12 shrink-0 items-center justify-center rounded-pastille"><CalendarDays size={22} strokeWidth={2.4} aria-hidden /></span>
+          <span><span className="titre-carte block">La semaine</span><span className="secondaire discret">{pubs.length} publication{pubs.length > 1 ? "s" : ""} prévue{pubs.length > 1 ? "s" : ""}</span></span>
+        </Link>
       </section>
 
       <div className="grid gap-5 md:grid-cols-2">
-        <section className="carte carte-blanche" aria-labelledby="d1">
-          <h2 id="d1" className="titre-carte mb-1">Dépêches les plus chaudes</h2>
+        <section className="carte" aria-labelledby="d1">
+          <h2 id="d1" className="titre-carte mb-1">Les actus les plus chaudes</h2>
           <p className="secondaire discret mb-4">Les dernières 48 heures, par score.</p>
           {depeches.length === 0 ? <Didascalie>{DIDASCALIES.aucuneDepeche}</Didascalie> : (
             <ul className="flex flex-col gap-3">
@@ -70,9 +78,9 @@ export default async function TableauDeBord() {
           <p className="mt-4"><Link href="/flux" className="corps-fort text-bleu-direct underline underline-offset-4">Ouvrir le flux</Link></p>
         </section>
 
-        <section className="carte carte-blanche" aria-labelledby="d2">
+        <section className="carte" aria-labelledby="d2">
           <h2 id="d2" className="titre-carte mb-1">Publications de la semaine</h2>
-          <p className="secondaire discret mb-4">Du {formaterDate(`${lundi}T12:00:00Z`, { day: "numeric", month: "short" })} au {formaterDate(`${dimanche}T12:00:00Z`, { day: "numeric", month: "short" })}.</p>
+          <p className="secondaire discret mb-4">Du {formaterDate(`${lundi}T12:00:00Z`, { day: "numeric", month: "short" })} au {formaterDate(`${dimanche}T12:00:00Z`, { day: "numeric", month: "short" }).replace(/\.$/, "")}</p>
           {pubs.length === 0 ? <Didascalie>{DIDASCALIES.vide}</Didascalie> : (
             <ul className="flex flex-col gap-3">
               {pubs.map((x) => (
@@ -88,7 +96,7 @@ export default async function TableauDeBord() {
           <p className="mt-4"><Link href="/calendrier" className="corps-fort text-bleu-direct underline underline-offset-4">Ouvrir le calendrier</Link></p>
         </section>
 
-        <section className="carte carte-blanche" aria-labelledby="d3">
+        <section className="carte" aria-labelledby="d3">
           <h2 id="d3" className="titre-carte mb-1">Contenus bloqués</h2>
           <p className="secondaire discret mb-4">Ceux qui coincent dans le pipeline.</p>
           {bloquesListe.length === 0 ? <Didascalie>{DIDASCALIES.vide}</Didascalie> : (
@@ -105,7 +113,7 @@ export default async function TableauDeBord() {
           )}
         </section>
 
-        <section className="carte carte-blanche" aria-labelledby="d4">
+        <section className="carte" aria-labelledby="d4">
           <h2 id="d4" className="titre-carte mb-1">Prochaines dates politiques</h2>
           <p className="secondaire discret mb-4">Votes, débats, élections, échéances.</p>
           {(agenda.data ?? []).length === 0 ? <Didascalie>{DIDASCALIES.vide}</Didascalie> : (

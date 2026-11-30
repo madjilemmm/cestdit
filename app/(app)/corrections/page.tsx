@@ -21,11 +21,8 @@ export default async function PageCorrections() {
   const lignes = data ?? [];
   return (
     <>
-      <PageTitre bandeau="Compte rendu (pas très) intégral" titre="Registre des corrections">
-        On se trompe parfois. On le dit, on corrige, on garde la trace : l&apos;erreur, la date, le contenu, la correction.
-      </PageTitre>
-      <div className="mb-6">
-        <Fenetre bouton="Inscrire une correction" titre="Nouvelle correction" large>
+      <PageTitre titre="Registre des corrections" action={
+          <Fenetre bouton="Inscrire une correction" titre="Nouvelle correction" large>
           <FormulaireAction action={ajouterCorrection} envoyer="Inscrire">
             <div className="grid gap-4 sm:grid-cols-2">
               <div><label className="etiquette" htmlFor="sujet_id">Contenu concerné</label>
@@ -39,11 +36,13 @@ export default async function PageCorrections() {
             <div><label className="etiquette" htmlFor="correction">La correction apportée</label><textarea id="correction" name="correction" rows={3} required className="champ" /></div>
           </FormulaireAction>
         </Fenetre>
-      </div>
-      {lignes.length === 0 ? <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
+        }>
+        On le dit quand on se trompe, et on garde la trace.
+      </PageTitre>
+            {lignes.length === 0 ? <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
         <ul className="flex flex-col gap-4">
           {lignes.map((c) => (
-            <li key={c.id} className="carte carte-blanche flex flex-col gap-3">
+            <li key={c.id} className="carte flex flex-col gap-3">
               <p className="bandeau">{formaterDate(c.date_erreur)} · {c.sujet_id ? <Link href={`/sujets/${c.sujet_id}`} className="underline underline-offset-2">{c.contenu_titre ?? "Contenu"}</Link> : (c.contenu_titre ?? "Contenu")}</p>
               <div className="double-regle" aria-hidden />
               <div className="grid gap-4 md:grid-cols-2">

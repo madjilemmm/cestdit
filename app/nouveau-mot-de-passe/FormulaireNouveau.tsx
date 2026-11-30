@@ -8,7 +8,7 @@ import { definirMotDePasse, type EtatMotDePasse } from "./actions";
 export function FormulaireNouveau() {
   const [etat, action, enCours] = useActionState<EtatMotDePasse, FormData>(definirMotDePasse, null);
   return (
-    <form action={action} className="carte flex flex-col gap-5" noValidate>
+    <form action={action} className="carte !bg-papier flex flex-col gap-5" noValidate>
       <h1 className="titre-section">Ton mot de passe</h1>
       <p className="corps">Choisis-en un nouveau. Au moins {LONGUEUR_MIN} caractères.</p>
       {etat?.erreur ? <MessageErreur>{etat.erreur}</MessageErreur> : null}

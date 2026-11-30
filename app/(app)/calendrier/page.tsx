@@ -65,8 +65,8 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageTitre bandeau="Qui publie quoi, où, quand" titre="Calendrier éditorial">
-        Les publications par plateforme, avec leur format et leur concept graphique. L&apos;alerte te prévient si le même concept revient trop de fois d&apos;affilée.
+      <PageTitre titre="Calendrier éditorial">
+        Qui publie quoi, où et quand.
       </PageTitre>
 
       {alertes.length > 0 ? (
@@ -84,8 +84,8 @@ export default async function PageCalendrier({ searchParams }: { searchParams: P
           <h2 className="titre-section ml-2 capitalize">{titrePeriode}</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href={lien(ref, "mois")} className={`pastille !min-h-9 !px-4 !text-[14px] ${vue === "mois" ? "pastille-encre" : ""}`}>Mois</Link>
-          <Link href={lien(ref, "semaine")} className={`pastille !min-h-9 !px-4 !text-[14px] ${vue === "semaine" ? "pastille-encre" : ""}`}>Semaine</Link>
+          <Link href={lien(ref, "mois")} className="onglet" aria-current={vue === "mois" ? "page" : undefined}>Mois</Link>
+          <Link href={lien(ref, "semaine")} className="onglet" aria-current={vue === "semaine" ? "page" : undefined}>Semaine</Link>
           <Fenetre bouton="Planifier" titre="Planifier une publication">
             <FormulairePublication sujets={sujets ?? []} dateParDefaut={`${ref}T10:00`} />
           </Fenetre>

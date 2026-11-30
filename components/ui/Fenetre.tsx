@@ -23,7 +23,7 @@ export function Fenetre({
       <dialog
         ref={ref}
         onClick={(e) => { if (e.target === ref.current) fermer(); }}
-        className={`bg-papier text-encre rounded-carte border-encre m-auto max-h-[90dvh] w-[min(${large ? "760px" : "560px"},calc(100vw-24px))] overflow-y-auto border-2 p-6 backdrop:bg-encre/60`}
+        className={`bg-papier text-encre rounded-carte border-trait-papier m-auto max-h-[90dvh] w-[min(${large ? "760px" : "560px"},calc(100vw-24px))] overflow-y-auto border-2 p-6 backdrop:bg-encre/60`}
         style={{ width: `min(${large ? 760 : 560}px, calc(100vw - 24px))` }}
       >
         <div className="mb-4 flex items-start justify-between gap-4">

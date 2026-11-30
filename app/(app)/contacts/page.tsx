@@ -28,15 +28,14 @@ export default async function PageContacts({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageTitre bandeau="Le carnet d'adresses" titre="Contacts">
-        Élus, experts, journalistes, partenaires. Garde ici qui peut répondre à quoi.
-      </PageTitre>
-      <div className="mb-5">
-        <Fenetre bouton="Ajouter un contact" titre="Nouveau contact" large>
+      <PageTitre titre="Contacts" action={
+          <Fenetre bouton="Ajouter un contact" titre="Nouveau contact" large>
           <FormulaireAction action={ajouterContact} envoyer="Ajouter"><ChampsContact /></FormulaireAction>
         </Fenetre>
-      </div>
-      <form method="get" className="carte carte-blanche mb-6 grid gap-3 !p-4 sm:grid-cols-4">
+        }>
+        Élus, experts, journalistes, partenaires.
+      </PageTitre>
+            <form method="get" className="carte mb-6 grid gap-3 !p-4 sm:grid-cols-4">
         <div className="sm:col-span-2"><label className="etiquette" htmlFor="q">Recherche</label><input id="q" name="q" defaultValue={p.q ?? ""} className="champ" /></div>
         <div><label className="etiquette" htmlFor="type">Type</label>
           <select id="type" name="type" defaultValue={p.type ?? ""} className="champ"><option value="">Tous</option>{TYPES_CONTACT.map((t) => <option key={t.id} value={t.id}>{t.nom}</option>)}</select></div>
@@ -44,10 +43,10 @@ export default async function PageContacts({ searchParams }: { searchParams: Pro
           <select id="tag" name="tag" defaultValue={p.tag ?? ""} className="champ"><option value="">Tous</option>{tags.map((t) => <option key={t} value={t}>{t}</option>)}</select></div>
         <div className="flex gap-2 sm:col-span-4"><button className="btn-primaire">Filtrer</button><Link href="/contacts" className="btn-secondaire">Réinitialiser</Link></div>
       </form>
-      {contacts.length === 0 ? <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
+      {contacts.length === 0 ? <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
         <ul className="grid gap-4 md:grid-cols-2">
           {contacts.map((c) => (
-            <li key={c.id} className="carte carte-blanche flex flex-col gap-2">
+            <li key={c.id} className="carte flex flex-col gap-2">
               <p className="bandeau">{TYPES_CONTACT.find((t) => t.id === c.type)?.nom}</p>
               <h2 className="titre-carte">{c.nom}</h2>
               <p className="corps discret">{[c.fonction, c.organisation].filter(Boolean).join(" · ")}</p>

@@ -8,7 +8,7 @@ export function Point({ valeur, libelle, taille = 96 }: { valeur: number | strin
       >
         {valeur}
       </div>
-      <p className="texte-fort max-w-[11rem]">{libelle}</p>
+      {libelle ? <p className="texte-fort max-w-[11rem]">{libelle}</p> : null}
     </div>
   );
 }

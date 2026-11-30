@@ -19,12 +19,8 @@ export default async function PageSourcesFlux() {
 
   return (
     <>
-      <PageTitre bandeau="Flux d'actualité" titre="Sources RSS">
-        Un flux RSS, c&apos;est la liste automatique des derniers articles d&apos;un média. Garde un spectre équilibré :
-        ajoute, désactive, mais ne retire pas une voix sans en parler à l&apos;équipe.
-      </PageTitre>
-      <div className="mb-6 flex flex-wrap gap-3">
-        <Fenetre bouton="Ajouter une source" titre="Nouvelle source">
+      <PageTitre titre="Sources RSS" action={
+          <Fenetre bouton="Ajouter une source" titre="Nouvelle source">
           <FormulaireAction action={ajouterSource} envoyer="Ajouter">
             <div><label className="etiquette" htmlFor="nom">Nom</label><input id="nom" name="nom" required className="champ" placeholder="Le Média — Politique" /></div>
             <div><label className="etiquette" htmlFor="url_flux">Adresse du flux RSS</label><input id="url_flux" name="url_flux" type="url" required className="champ" placeholder="https://…/rss.xml" /></div>
@@ -32,15 +28,20 @@ export default async function PageSourcesFlux() {
             <div><label className="etiquette" htmlFor="note">Note (facultatif)</label><input id="note" name="note" className="champ" /></div>
           </FormulaireAction>
         </Fenetre>
+        }>
+        Les médias dont on lit les articles. Désactive plutôt que supprimer.
+      </PageTitre>
+      <div className="mb-6 flex flex-wrap gap-3">
+        
         <Link href="/flux" className="btn-secondaire">Retour au flux</Link>
       </div>
 
       {sources.length === 0 ? (
-        <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie></div>
+        <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie></div>
       ) : (
         <ul className="flex flex-col gap-3">
           {sources.map((s) => (
-            <li key={s.id} className="carte carte-blanche flex flex-wrap items-center justify-between gap-4 !p-5">
+            <li key={s.id} className="carte flex flex-wrap items-center justify-between gap-4 !p-5">
               <div className="min-w-0">
                 <p className="corps-fort">{s.nom} {s.actif ? null : <span className="pastille ml-2">Désactivée</span>}</p>
                 {s.note ? <p className="secondaire discret">{s.note}</p> : null}

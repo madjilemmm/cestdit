@@ -1,4 +1,4 @@
-/** Tampon de verdict / de confirmation : coins 28 px, bordure épaisse, incliné -8°. */
+/** Tampon de verdict / de confirmation : coins 28 px, bordure épaisse, bien droit. */
 export function Tampon({
   children,
   ton = "menthe",
@@ -12,7 +12,6 @@ export function Tampon({
   return (
     <span
       className={`${fond} ${animer ? "anim-tampon" : ""} font-display inline-block rounded-tampon border-[3px] border-encre px-4 py-2 text-[18px] leading-none text-encre`}
-      style={{ transform: "rotate(var(--rotation-tampon))" }}
     >
       {children}
     </span>

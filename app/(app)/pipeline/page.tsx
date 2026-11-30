@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Ban, CircleCheck } from "lucide-react";
 import { Didascalie, DIDASCALIES } from "@/components/Didascalie";
+import { OngletsSujets } from "@/components/OngletsSujets";
 import { PageTitre } from "@/components/PageTitre";
 import { PastilleStatut } from "@/components/PastilleStatut";
 import { StickerFormat } from "@/components/StickerFormat";
@@ -32,24 +33,22 @@ export default async function PagePipeline() {
 
   return (
     <>
-      <PageTitre bandeau="De l'idée à la publication" titre="Pipeline">
-        Chaque carte avance d&apos;une colonne à la fois. Pour passer en « Validé », il faut une source et la case « Vérifié par ».
-      </PageTitre>
+      <PageTitre titre="Sujets">Chaque carte avance d&apos;une étape à la fois.</PageTitre>
+      <OngletsSujets actif="colonnes" />
       <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-6 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
         {ETAPES.map((etape, idx) => {
           const colonne = cartes.filter((c) => c.statut === etape.id);
           return (
             <section key={etape.id} aria-label={etape.nom} className="w-[290px] shrink-0 snap-start">
-              <header className="mb-3">
-                <p className="bandeau mb-2 flex items-center justify-between"><span>{etape.nom}</span><span>{colonne.length}</span></p>
-                <div className="double-regle" aria-hidden />
+              <header className="mb-3 flex items-center justify-between rounded-pastille bg-blanc px-4 py-2 border-2 border-trait-papier">
+                <p className="corps-fort">{etape.nom}</p><span className="pastille">{colonne.length}</span>
               </header>
               <ul className="flex flex-col gap-3">
                 {colonne.length === 0 ? <li><Didascalie>{DIDASCALIES.vide}</Didascalie></li> : null}
                 {colonne.map((c, i) => {
                   const enRetard = c.date_prevue && c.date_prevue < aujourdhui && c.statut !== "publie";
                   return (
-                    <li key={c.id} className="carte carte-blanche shadow-sticker flex flex-col gap-3 !p-4">
+                    <li key={c.id} className="carte flex flex-col gap-3 !p-4">
                       <div className="flex flex-wrap items-center gap-2">
                         <StickerFormat format={c.format} hauteur={26} rang={i + idx} />
                         {c.bloque ? <PastilleStatut statut={c.statut} bloque /> : null}

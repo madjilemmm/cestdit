@@ -26,21 +26,20 @@ export default async function PageSources({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageTitre bandeau="Compte rendu (pas très) intégral" titre="Sources & fact-checking">
-        Un contenu ne passe en « Validé » qu&apos;avec au moins une source et la case « Vérifié par ». Une citation entre
-        guillemets, c&apos;est mot pour mot, avec le nom, la fonction, la date et la source.
+      <PageTitre titre="Sources & fact-checking">
+        Pour passer un sujet en « Validé » : au moins une source, et quelqu'un qui a vérifié.
       </PageTitre>
       <div className="mb-5 flex gap-2">
-        <Link href="/sources" className={`pastille !min-h-9 !px-4 !text-[14px] ${filtre !== "tous" ? "pastille-encre" : ""}`}>À traiter</Link>
-        <Link href="/sources?filtre=tous" className={`pastille !min-h-9 !px-4 !text-[14px] ${filtre === "tous" ? "pastille-encre" : ""}`}>Tous les contenus</Link>
+        <Link href="/sources" className="onglet" aria-current={filtre !== "tous" ? "page" : undefined}>À traiter</Link>
+        <Link href="/sources?filtre=tous" className="onglet" aria-current={filtre === "tous" ? "page" : undefined}>Tous les contenus</Link>
       </div>
       {liste.length === 0 ? (
-        <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie><p className="secondaire discret mt-2">Tout est sourcé et vérifié.</p></div>
+        <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie><p className="secondaire discret mt-2">Tout est sourcé et vérifié.</p></div>
       ) : (
         <ul className="flex flex-col gap-3">
           {liste.map((l, i) => (
             <li key={l.id}>
-              <Link href={`/sources/${l.id}`} className="carte carte-blanche flex flex-wrap items-center gap-4 no-underline !p-5">
+              <Link href={`/sources/${l.id}`} className="carte flex flex-wrap items-center gap-4 no-underline !p-5">
                 <StickerFormat format={l.format} hauteur={28} rang={i} />
                 <span className="titre-carte min-w-48 flex-1">{l.titre}</span>
                 <PastilleStatut statut={l.statut} bloque={l.bloque} />

@@ -8,7 +8,7 @@ import { inviter, type EtatEquipe } from "./actions";
 export function FormulaireInvitation() {
   const [etat, action, enCours] = useActionState<EtatEquipe, FormData>(inviter, null);
   return (
-    <form action={action} className="carte carte-blanche flex flex-col gap-4" key={etat?.ok ?? "form"}>
+    <form action={action} className="carte flex flex-col gap-4" key={etat?.ok ?? "form"}>
       <h2 className="titre-carte">Invite quelqu&apos;un</h2>
       <p className="secondaire discret">
         La personne reçoit un email avec un lien pour choisir son mot de passe. Elle entre comme « membre ».

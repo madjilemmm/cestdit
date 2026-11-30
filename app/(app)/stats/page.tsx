@@ -58,12 +58,8 @@ export default async function PageStats({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageTitre bandeau="On compte" titre="Stats">
-        Une saisie à la main par semaine, par plateforme et par format. Les courbes se dessinent toutes seules.
-      </PageTitre>
-
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <Fenetre bouton="Saisir la semaine" titre="Les chiffres de la semaine" large>
+      <PageTitre titre="Stats" action={
+          <Fenetre bouton="Saisir la semaine" titre="Les chiffres de la semaine" large>
           <FormulaireAction action={enregistrerStats} envoyer="Enregistrer">
             <p className="secondaire discret">Le même jour, la même plateforme et le même format : on met à jour la ligne au lieu d&apos;en ajouter une.</p>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -78,10 +74,16 @@ export default async function PageStats({ searchParams }: { searchParams: Promis
             </div>
           </FormulaireAction>
         </Fenetre>
-        {METRIQUES.map((x) => <Link key={x.id} href={`/stats?m=${x.id}`} className={`pastille !min-h-9 !px-4 !text-[14px] ${metrique === x.id ? "pastille-encre" : ""}`}>{x.nom}</Link>)}
+        }>
+        Une saisie par semaine : les courbes se font toutes seules.
+      </PageTitre>
+
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        
+        {METRIQUES.map((x) => <Link key={x.id} href={`/stats?m=${x.id}`} className="onglet" aria-current={metrique === x.id ? "page" : undefined}>{x.nom}</Link>)}
       </div>
 
-      {lignes.length === 0 ? <div className="carte carte-blanche"><Didascalie>{DIDASCALIES.vide}</Didascalie>
+      {lignes.length === 0 ? <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie>
         <p className="secondaire discret mt-2">Saisis ta première semaine pour voir les courbes.</p></div> : (
         <>
           <section className="mb-6 flex flex-wrap items-start justify-around gap-6" aria-label="Chiffres clés">
@@ -95,7 +97,7 @@ export default async function PageStats({ searchParams }: { searchParams: Promis
               <h2 id="t-fmt" className="titre-section mb-3">Par format · 4 dernières semaines</h2>
               <ul className="grid gap-3 md:grid-cols-2">
                 {parFormat.map((x) => (
-                  <li key={x.f.id} className="carte carte-blanche flex items-center justify-between gap-3 !p-4">
+                  <li key={x.f.id} className="carte flex items-center justify-between gap-3 !p-4">
                     <span className="corps-fort">{x.f.nom}</span>
                     <span className="secondaire">{new Intl.NumberFormat("fr-FR").format(x.vues)} vues · {new Intl.NumberFormat("fr-FR").format(x.engagement)} interactions</span>
                   </li>
@@ -106,7 +108,7 @@ export default async function PageStats({ searchParams }: { searchParams: Promis
 
           <section className="mt-8" aria-labelledby="t-hist">
             <h2 id="t-hist" className="titre-section mb-3">Les saisies</h2>
-            <div className="carte carte-blanche overflow-x-auto !p-0">
+            <div className="carte overflow-x-auto !p-0">
               <table className="w-full min-w-[560px] text-left">
                 <thead><tr className="border-encre border-b-2">{["Semaine", "Plateforme", "Format", "Vues", "Abonnés", "Engagement", ""].map((h) => <th key={h} className="bandeau px-4 py-3">{h}</th>)}</tr></thead>
                 <tbody>

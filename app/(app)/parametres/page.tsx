@@ -26,14 +26,13 @@ export default async function PageParametres() {
 
   return (
     <>
-      <PageTitre bandeau="Réservé aux admins" titre="Paramètres">
-        Règle le score du flux et les seuils d&apos;alerte. Un « mot-clé », c&apos;est un mot qui fait monter une dépêche dans la liste.
-        Les accents et les majuscules sont ignorés.
+      <PageTitre titre="Paramètres">
+        Règle le score du flux et les seuils d'alerte.
       </PageTitre>
 
       <section className="mb-10">
         <h2 className="titre-section mb-4">Réglages</h2>
-        <FormulaireAction action={enregistrerReglages} fermer={false} reinitialiser={false} className="carte carte-blanche flex flex-col gap-6">
+        <FormulaireAction action={enregistrerReglages} fermer={false} reinitialiser={false} className="carte flex flex-col gap-6">
           {groupes.map((g) => (
             <fieldset key={g} className="flex flex-col gap-4">
               <legend className="bandeau mb-1">{g}</legend>
@@ -71,7 +70,7 @@ export default async function PageParametres() {
 
         <div className="flex flex-col gap-6">
           {CATEGORIES.map((c) => (
-            <div key={c.id} className="carte carte-blanche">
+            <div key={c.id} className="carte">
               <h3 className="titre-carte">{c.nom}</h3>
               <p className="secondaire discret mb-4">{c.aide}</p>
               <ul className="flex flex-col gap-2">
