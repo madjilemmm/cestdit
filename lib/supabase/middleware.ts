@@ -24,12 +24,30 @@ function configurationIncomplete(manquantes: string[]) {
   );
 }
 
+function adresseValide(valeur: string | undefined): boolean {
+  try {
+    const u = new URL(valeur ?? "");
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export async function updateSession(request: NextRequest) {
   const manquantes = [
     ...(SUPABASE_URL ? [] : ["NEXT_PUBLIC_SUPABASE_URL"]),
     ...(SUPABASE_ANON_KEY ? [] : ["NEXT_PUBLIC_SUPABASE_ANON_KEY"]),
   ];
   if (manquantes.length > 0) return configurationIncomplete(manquantes);
+
+  if (!adresseValide(SUPABASE_URL)) {
+    return new NextResponse(
+      "NEXT_PUBLIC_SUPABASE_URL n'est pas une adresse valide.\n" +
+        "Elle doit ressembler à https://abcdefgh.supabase.co (avec https://, sans guillemets ni espace).\n" +
+        "Corrige-la sur Vercel (Settings > Environment Variables) puis redéploie.",
+      { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } },
+    );
+  }
 
   let response = NextResponse.next({ request });
 
