@@ -10,7 +10,21 @@ const PAGES_PUBLIQUES = ["/login", "/mot-de-passe-oublie", "/auth/confirm"];
  */
 const API_AVEC_SECRET = ["/api/flux/refresh"];
 
+const VARIABLES_REQUISES = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"] as const;
+
+/** Réponse claire (et fermée) quand le site est mal configuré, au lieu d'un plantage opaque. */
+function configurationIncomplete(manquantes: string[]) {
+  return new NextResponse(
+    `Site mal configuré : variable(s) manquante(s) sur l'hébergeur : ${manquantes.join(", ")}.\n` +
+      "Ajoute-les (Vercel > Settings > Environment Variables) puis redéploie.",
+    { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } },
+  );
+}
+
 export async function updateSession(request: NextRequest) {
+  const manquantes = VARIABLES_REQUISES.filter((v) => !process.env[v]);
+  if (manquantes.length > 0) return configurationIncomplete(manquantes);
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -29,9 +43,14 @@ export async function updateSession(request: NextRequest) {
   );
 
   // getUser() vérifie le jeton auprès de Supabase (pas seulement le cookie).
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Si Supabase ne répond pas, on considère la personne comme non connectée (accès fermé).
+  let user = null;
+  try {
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch {
+    user = null;
+  }
 
   const { pathname } = request.nextUrl;
   const estApi = pathname.startsWith("/api/");
