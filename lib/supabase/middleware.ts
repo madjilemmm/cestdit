@@ -10,7 +10,10 @@ const PAGES_PUBLIQUES = ["/login", "/mot-de-passe-oublie", "/auth/confirm"];
  */
 const API_AVEC_SECRET = ["/api/flux/refresh"];
 
-const VARIABLES_REQUISES = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"] as const;
+// Important : Next.js n'intègre les variables NEXT_PUBLIC_* au site que si elles sont écrites
+// en toutes lettres (process.env.NEXT_PUBLIC_X). Un accès par nom dynamique donnerait « undefined ».
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 /** Réponse claire (et fermée) quand le site est mal configuré, au lieu d'un plantage opaque. */
 function configurationIncomplete(manquantes: string[]) {
@@ -22,14 +25,17 @@ function configurationIncomplete(manquantes: string[]) {
 }
 
 export async function updateSession(request: NextRequest) {
-  const manquantes = VARIABLES_REQUISES.filter((v) => !process.env[v]);
+  const manquantes = [
+    ...(SUPABASE_URL ? [] : ["NEXT_PUBLIC_SUPABASE_URL"]),
+    ...(SUPABASE_ANON_KEY ? [] : ["NEXT_PUBLIC_SUPABASE_ANON_KEY"]),
+  ];
   if (manquantes.length > 0) return configurationIncomplete(manquantes);
 
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    SUPABASE_URL!,
+    SUPABASE_ANON_KEY!,
     {
       cookies: {
         getAll: () => request.cookies.getAll(),
