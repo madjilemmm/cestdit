@@ -1,0 +1,84 @@
+/* C'est dit. — tokens de la charte graphique
+   À importer en haut de app/globals.css : @import "../styles/tokens.css";
+   Ne pas ajouter de couleur hors de cette liste. */
+
+:root {
+  /* Couleurs de marque */
+  --encre: #14121A;
+  --papier: #F5F1E8;
+  --bleu-direct: #2D4BFF;
+  --rose-bulle: #FF7AB6;
+  --jaune-signal: #FFD23F;
+  --vert-menthe: #3DDC97;
+  --orange-tampon: #FF5A1F;
+
+  /* Neutres utilitaires */
+  --encre-douce: #3A3644;   /* graphique seulement, jamais du texte */
+  --gris-note: #BDB8AE;     /* texte secondaire SUR ENCRE uniquement */
+  --trait-papier: #DAD3C4;  /* bordures et séparateurs, jamais du texte */
+
+  /* Familles (les polices sont chargées via next/font/google) */
+  --font-display: "Titan One", "Arial Black", system-ui, sans-serif;
+  --font-texte: "Inter", system-ui, sans-serif;
+
+  /* Rayons */
+  --rayon-pastille: 999px;
+  --rayon-bulle: 40px;
+  --rayon-tampon: 28px;
+  --rayon-carte: 20px;
+  --rayon-champ: 14px;
+
+  /* Inclinaisons */
+  --rotation-sticker: -2deg;
+  --rotation-sticker-alt: 2deg;
+  --rotation-surligneur: -3deg;
+  --rotation-tampon: -8deg;
+
+  /* Ombre « autocollant » (pas d'ombres floues) */
+  --ombre-sticker: 3px 3px 0 var(--encre);
+
+  /* Mouvement */
+  --duree-tampon: 320ms;
+  --courbe-tampon: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+body {
+  background: var(--papier);
+  color: var(--encre);
+  font-family: var(--font-texte);
+  font-weight: 500;
+}
+
+/* Styles typographiques de l'interface */
+.titre-page    { font-family: var(--font-display); font-size: 40px; line-height: 1.05; }
+.titre-section { font-family: var(--font-display); font-size: 28px; line-height: 1.1; }
+.titre-carte   { font-family: var(--font-display); font-size: 20px; line-height: 1.15; }
+.chiffre-cle   { font-family: var(--font-display); font-size: 48px; line-height: 1; }
+.citation      { font-family: var(--font-display); font-size: 22px; line-height: 1.2; }
+.sticker-texte { font-family: var(--font-display); font-size: 15px; line-height: 1.1; }
+.texte-fort    { font-size: 16px; line-height: 1.35; font-weight: 800; }
+.corps         { font-size: 15px; line-height: 1.5; font-weight: 500; }
+.corps-fort    { font-size: 15px; line-height: 1.5; font-weight: 600; }
+.compte-rendu  { font-size: 15px; line-height: 1.7; font-weight: 500; }
+.didascalie    { font-size: 14px; line-height: 1.4; font-weight: 500; font-style: italic; }
+.secondaire    { font-size: 13px; line-height: 1.4; font-weight: 500; }
+.source        { font-size: 12px; line-height: 1.4; font-weight: 600; }
+.bandeau       { font-size: 11px; line-height: 1.2; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+
+/* Double règle du compte rendu */
+.double-regle { border-top: 1px solid var(--encre); border-bottom: 1px solid var(--encre); height: 4px; }
+
+/* Surligneur (bande nette, pas un dégradé décoratif) */
+.surligne { background: linear-gradient(transparent 35%, var(--jaune-signal) 35%, var(--jaune-signal) 90%, transparent 90%); }
+
+/* Animation signature : le point tombe comme un tampon */
+@keyframes tampon {
+  0%   { transform: translateY(-24px) scale(1.4) rotate(var(--rotation-tampon)); opacity: 0; }
+  70%  { transform: translateY(0) scale(.94) rotate(var(--rotation-tampon)); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(var(--rotation-tampon)); }
+}
+.anim-tampon { animation: tampon var(--duree-tampon) var(--courbe-tampon) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-tampon { animation: none; }
+}
