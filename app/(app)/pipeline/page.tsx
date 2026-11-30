@@ -35,7 +35,7 @@ export default async function PagePipeline() {
     <>
       <PageTitre titre="Sujets">Chaque carte avance d&apos;une étape à la fois.</PageTitre>
       <OngletsSujets actif="colonnes" />
-      <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-6 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+      <div className="-mx-4 flex snap-x scroll-pl-4 gap-4 overflow-x-auto px-4 pb-6 sm:-mx-8 sm:scroll-pl-8 sm:px-8 lg:mx-0 lg:scroll-pl-0 lg:px-0">
         {ETAPES.map((etape, idx) => {
           const colonne = cartes.filter((c) => c.statut === etape.id);
           return (
@@ -61,16 +61,16 @@ export default async function PagePipeline() {
                       </p>
                       <div className="flex flex-wrap items-start gap-2">
                         {idx > 0 ? (
-                          <BoutonAction action={deplacer} champs={{ id: c.id, vers: ETAPES[idx - 1].id }} className="btn-secondaire !min-h-9 !px-3" titre={`Revenir à « ${ETAPES[idx - 1].nom} »`}>
+                          <BoutonAction action={deplacer} champs={{ id: c.id, vers: ETAPES[idx - 1].id }} className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3" titre={`Revenir à « ${ETAPES[idx - 1].nom} »`}>
                             <ArrowLeft size={16} strokeWidth={2.4} aria-hidden />
                           </BoutonAction>
                         ) : null}
                         {idx < ETAPES.length - 1 ? (
-                          <BoutonAction action={deplacer} champs={{ id: c.id, vers: ETAPES[idx + 1].id }} className={`${c.bloque ? "btn-secondaire" : "btn-primaire"} !min-h-9 !px-3 !text-[14px]`} titre={`Avancer vers « ${ETAPES[idx + 1].nom} »`}>
+                          <BoutonAction action={deplacer} champs={{ id: c.id, vers: ETAPES[idx + 1].id }} className={`${c.bloque ? "btn-secondaire" : "btn-primaire"} !min-h-11 lg:!min-h-9 !px-3 !text-[14px]`} titre={`Avancer vers « ${ETAPES[idx + 1].nom} »`}>
                             {ETAPES[idx + 1].nom} <ArrowRight size={16} strokeWidth={2.4} aria-hidden />
                           </BoutonAction>
                         ) : <span className="pastille pastille-menthe"><CircleCheck size={14} strokeWidth={2.4} aria-hidden className="mr-1" />Publié</span>}
-                        <BoutonAction action={basculerBlocage} champs={{ id: c.id, bloque: String(!c.bloque) }} className="btn-secondaire !min-h-9 !px-3" titre={c.bloque ? "Débloquer" : "Marquer comme bloqué"}>
+                        <BoutonAction action={basculerBlocage} champs={{ id: c.id, bloque: String(!c.bloque) }} className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3" titre={c.bloque ? "Débloquer" : "Marquer comme bloqué"}>
                           <Ban size={16} strokeWidth={2.4} aria-hidden />
                         </BoutonAction>
                       </div>

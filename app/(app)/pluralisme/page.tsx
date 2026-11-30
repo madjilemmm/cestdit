@@ -145,13 +145,13 @@ export default async function PagePluralisme() {
                   <form action={changerCamp} className="flex items-center gap-2">
                     <input type="hidden" name="id" value={a.id} />
                     <label className="sr-only" htmlFor={`camp-${a.id}`}>Camp de {a.nom}</label>
-                    <select id={`camp-${a.id}`} name="camp_id" defaultValue={a.camp_id ?? ""} className="champ !min-h-9 !w-auto !py-1">
+                    <select id={`camp-${a.id}`} name="camp_id" defaultValue={a.camp_id ?? ""} className="champ !min-h-11 lg:!min-h-9 !w-auto !py-1">
                       <option value="">Sans camp</option>{listeCamps.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
                     </select>
-                    <button className="btn-secondaire !min-h-9 !px-3 !text-[14px]">Classer</button>
+                    <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]">Classer</button>
                   </form>
                   <form action={supprimerActeur}><input type="hidden" name="id" value={a.id} />
-                    <button className="btn-secondaire !min-h-9 !px-3 !text-[14px]" aria-label={`Supprimer ${a.nom}`}>Supprimer</button></form>
+                    <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]" aria-label={`Supprimer ${a.nom}`}>Supprimer</button></form>
                 </span>
               </li>
             ))}

@@ -8,7 +8,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#F5F1E8" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Le contenu passe sous les encoches ; on réserve la place avec env(safe-area-inset-*) dans le CSS.
+  viewportFit: "cover",
+  // Interface claire : on empêche le mode sombre automatique des navigateurs d'inverser les couleurs de la charte.
+  colorScheme: "light",
+  themeColor: "#F5F1E8",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

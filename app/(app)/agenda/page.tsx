@@ -66,7 +66,7 @@ export default async function PageAgenda({ searchParams }: { searchParams: Promi
                 </p>
               </div>
               <form action={supprimerEvenement}><input type="hidden" name="id" value={e.id} />
-                <button className="btn-secondaire !min-h-9 !px-3 !text-[14px]">Retirer</button></form>
+                <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]">Retirer</button></form>
             </li>
           ))}
         </ul>

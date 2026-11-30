@@ -86,10 +86,10 @@ export default async function PagePromesses({ searchParams }: { searchParams: Pr
                   <form action={changerStatutPromesse} className="flex items-center gap-2">
                     <input type="hidden" name="id" value={p.id} />
                     <label className="sr-only" htmlFor={`st-${p.id}`}>Statut</label>
-                    <select id={`st-${p.id}`} name="statut" defaultValue={p.statut} className="champ !min-h-9 !w-auto !py-1">{STATUTS.map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}</select>
-                    <button className="btn-secondaire !min-h-9 !px-3 !text-[14px]">Mettre à jour</button>
+                    <select id={`st-${p.id}`} name="statut" defaultValue={p.statut} className="champ !min-h-11 lg:!min-h-9 !w-auto !py-1">{STATUTS.map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}</select>
+                    <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]">Mettre à jour</button>
                   </form>
-                  <form action={supprimerPromesse}><input type="hidden" name="id" value={p.id} /><button className="btn-secondaire !min-h-9 !px-3 !text-[14px]">Retirer</button></form>
+                  <form action={supprimerPromesse}><input type="hidden" name="id" value={p.id} /><button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]">Retirer</button></form>
                 </div>
               </li>
             );

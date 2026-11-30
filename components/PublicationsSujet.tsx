@@ -23,11 +23,11 @@ export async function PublicationsSujet({ sujetId }: { sujetId: string }) {
                 <form action={marquerEffectuee}>
                   <input type="hidden" name="id" value={p.id} /><input type="hidden" name="sujet_id" value={sujetId} />
                   <input type="hidden" name="effectuee" value={String(!p.effectuee)} />
-                  <button className="btn-secondaire !min-h-9 !px-3 !text-[14px]"><Check size={16} strokeWidth={2.4} aria-hidden />{p.effectuee ? "Pas encore" : "C'est publié"}</button>
+                  <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]"><Check size={16} strokeWidth={2.4} aria-hidden />{p.effectuee ? "Pas encore" : "C'est publié"}</button>
                 </form>
                 <form action={supprimerPublication}>
                   <input type="hidden" name="id" value={p.id} /><input type="hidden" name="sujet_id" value={sujetId} />
-                  <button className="btn-secondaire !min-h-9 !px-3" aria-label="Retirer cette publication"><Trash2 size={16} strokeWidth={2.4} aria-hidden /></button>
+                  <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3" aria-label="Retirer cette publication"><Trash2 size={16} strokeWidth={2.4} aria-hidden /></button>
                 </form>
               </span>
             </li>

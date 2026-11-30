@@ -28,7 +28,7 @@ export function Fenetre({
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="titre-section">{titre}</h2>
-          <button type="button" onClick={fermer} className="btn-secondaire !min-h-9 !px-3" aria-label="Fermer">Fermer</button>
+          <button type="button" onClick={fermer} className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3" aria-label="Fermer">Fermer</button>
         </div>
         <Ctx.Provider value={fermer}>{children}</Ctx.Provider>
       </dialog>

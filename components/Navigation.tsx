@@ -37,7 +37,7 @@ function Liste({ estAdmin, onNavigate }: { estAdmin: boolean; onNavigate?: () =>
                       href={m.href}
                       onClick={onNavigate}
                       aria-current={estActif ? "page" : undefined}
-                      className={`text-papier flex items-center gap-3 rounded-pastille py-1.5 pl-7 pr-4 text-[15px] leading-normal hover:underline hover:underline-offset-4 ${estActif ? "font-extrabold" : "font-semibold"}`}
+                      className={`text-papier flex items-center gap-3 rounded-pastille py-2.5 pl-7 pr-4 lg:py-1.5 text-[15px] leading-normal hover:underline hover:underline-offset-4 ${estActif ? "font-extrabold" : "font-semibold"}`}
                     >
                       <Icone size={19} strokeWidth={2.4} aria-hidden />
                       <span>{m.nom}</span>
@@ -63,7 +63,7 @@ function Pied({ nom, email, estAdmin }: Props) {
           {estAdmin ? "Admin" : "Membre"}
         </span>
         <form action={deconnexion}>
-          <button type="submit" className="corps-fort text-papier border-papier inline-flex min-h-9 items-center gap-2 rounded-pastille border-2 px-3.5">
+          <button type="submit" className="corps-fort text-papier border-papier inline-flex min-h-11 items-center gap-2 rounded-pastille border-2 px-3.5">
             <LogOut size={16} strokeWidth={2.4} aria-hidden />
             Sortir
           </button>
@@ -96,8 +96,8 @@ export function Navigation(props: Props) {
       </aside>
 
       {/* Mobile : barre du haut (icône seule) + tiroir */}
-      <header className="bg-encre text-papier sticky top-0 z-30 flex h-16 items-center justify-between px-4 lg:hidden">
-        <Link href="/" aria-label="C'est dit. — tableau de bord">
+      <header className="bg-encre text-papier zone-sure-haut sticky top-0 z-30 flex min-h-16 items-center justify-between px-4 lg:hidden">
+        <Link href="/" aria-label="C'est dit. — tableau de bord" className="inline-flex min-h-11 items-center pr-4">
           <Marque logo="icone-papier" hauteur={32} />
         </Link>
         <button
@@ -114,7 +114,7 @@ export function Navigation(props: Props) {
       {ouvert ? (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" className="bg-encre/60 absolute inset-0" aria-label="Fermer le menu" onClick={() => setOuvert(false)} />
-          <div className="bg-encre text-papier absolute inset-y-0 left-0 flex w-[min(300px,85vw)] flex-col">
+          <div className="bg-encre text-papier zone-sure-haut zone-sure-bas absolute inset-y-0 left-0 flex w-[min(300px,85vw)] flex-col">
             <div className="flex items-center justify-between px-5 pb-3 pt-5">
               <Marque logo="horizontal-papier" hauteur={28} />
               <button type="button" onClick={() => setOuvert(false)} aria-label="Fermer le menu" className="text-papier inline-flex size-11 items-center justify-center">

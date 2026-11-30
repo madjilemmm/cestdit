@@ -138,3 +138,33 @@ a.carte:hover { border-color: var(--encre); }
 .onglet { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: var(--rayon-pastille); font-size: 15px; font-weight: 600; border: 2px solid var(--trait-papier); background: var(--blanc); }
 .onglet:hover { border-color: var(--encre); }
 .onglet[aria-current="page"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+
+
+/* ---------- Écrans tactiles et petits écrans ---------- */
+
+/* Les encoches (iPhone) : on garde le contenu dans la zone sûre. */
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.zone-sure-haut { padding-top: env(safe-area-inset-top); }
+.zone-sure-bas { padding-bottom: env(safe-area-inset-bottom); }
+
+@media (pointer: coarse) {
+  /* Une zone tactile d'au moins 44 px, sans bouger la mise en page (marge négative = zone invisible plus grande). */
+  main a[class*="underline"], main a.pastille, main a.titre-carte { padding-block: 12px; margin-block: -12px; }
+  main a.titre-carte { display: inline-block; }
+  select.pastille { min-height: 44px; }
+  .onglet { min-height: 44px; }
+  /* iPhone : un champ de moins de 16 px fait zoomer toute la page à la saisie. */
+  .champ, select.pastille { font-size: 16px; }
+}
+
+@media (max-width: 639px) {
+  .titre-page { font-size: 30px; }
+  .titre-section { font-size: 22px; }
+  .carte { padding: 18px; border-radius: 18px; }
+  .btn-primaire, .btn-secondaire, .btn-danger { padding: 0 18px; }
+}
+
+/* Mouvement réduit : plus aucune animation superflue. */
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}

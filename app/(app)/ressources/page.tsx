@@ -72,7 +72,7 @@ export default async function PageRessources() {
                       <p className="corps-fort">{f.nom}</p>
                       <p className="secondaire discret">{f.usage}</p>
                     </div>
-                    <a href={`/brand/${f.fichier}`} download className="btn-secondaire !min-h-10 self-start !px-4 !text-[14px]"><Download size={16} strokeWidth={2.4} aria-hidden />Télécharger le SVG</a>
+                    <a href={`/brand/${f.fichier}`} download className="btn-secondaire !min-h-11 lg:!min-h-10 self-start !px-4 !text-[14px]"><Download size={16} strokeWidth={2.4} aria-hidden />Télécharger le SVG</a>
                   </li>
                 );
               })}

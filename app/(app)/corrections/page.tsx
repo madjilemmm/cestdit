@@ -51,7 +51,7 @@ export default async function PageCorrections() {
               </div>
               <form action={supprimerCorrection} className="self-end">
                 <input type="hidden" name="id" value={c.id} />
-                <button className="btn-secondaire !min-h-9 !px-3 !text-[14px]">Retirer du registre</button>
+                <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]">Retirer du registre</button>
               </form>
             </li>
           ))}

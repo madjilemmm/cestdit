@@ -52,13 +52,13 @@ export default async function PageAudience({ searchParams }: { searchParams: Pro
                 {q.lien ? <> · <a href={q.lien} target="_blank" rel="noopener noreferrer" className="text-bleu-direct underline">Voir le commentaire</a></> : null}
               </p>
               <div className="flex flex-wrap gap-2">
-                {q.sujet_id ? <Link href={`/sujets/${q.sujet_id}`} className="btn-secondaire !min-h-10 !px-4 !text-[14px]">Voir le sujet</Link> : (
+                {q.sujet_id ? <Link href={`/sujets/${q.sujet_id}`} className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Voir le sujet</Link> : (
                   <form action={questionEnSujet}><input type="hidden" name="id" value={q.id} />
-                    <button className="btn-primaire !min-h-10 !px-4 !text-[14px]"><Lightbulb size={16} strokeWidth={2.4} aria-hidden />Transformer en sujet</button></form>
+                    <button className="btn-primaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><Lightbulb size={16} strokeWidth={2.4} aria-hidden />Transformer en sujet</button></form>
                 )}
-                {statut !== "traitee" && !q.sujet_id ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="traitee" /><button className="btn-secondaire !min-h-10 !px-4 !text-[14px]">Marquer traitée</button></form> : null}
-                {statut !== "ecartee" ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="ecartee" /><button className="btn-secondaire !min-h-10 !px-4 !text-[14px]">Écarter</button></form> : null}
-                {statut !== "nouvelle" ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="nouvelle" /><button className="btn-secondaire !min-h-10 !px-4 !text-[14px]">Remettre en nouvelles</button></form> : null}
+                {statut !== "traitee" && !q.sujet_id ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="traitee" /><button className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Marquer traitée</button></form> : null}
+                {statut !== "ecartee" ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="ecartee" /><button className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Écarter</button></form> : null}
+                {statut !== "nouvelle" ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="nouvelle" /><button className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Remettre en nouvelles</button></form> : null}
               </div>
             </li>
           ))}

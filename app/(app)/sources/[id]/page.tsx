@@ -102,7 +102,7 @@ export default async function PageSourcesContenu({ params }: { params: Promise<{
                   <p className="source">Source : {x.titre}</p>
                   <form action={supprimerSourceContenu} className="self-end">
                     <input type="hidden" name="id" value={x.id} /><input type="hidden" name="sujet_id" value={s.id} />
-                    <button className="btn-secondaire !min-h-9 !px-3 !text-[14px]"><Trash2 size={16} strokeWidth={2.4} aria-hidden />Retirer</button>
+                    <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]"><Trash2 size={16} strokeWidth={2.4} aria-hidden />Retirer</button>
                   </form>
                 </li>
               ))}

@@ -10,7 +10,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
         email={profil.email}
         estAdmin={profil.role === "admin"}
       />
-      <main className="px-4 py-8 sm:px-8 lg:ml-[288px] lg:px-8 lg:py-10">
+      <main className="zone-sure-bas px-4 py-8 sm:px-8 lg:ml-[288px] lg:px-8 lg:py-10">
         <div className="mx-auto max-w-[1120px]">{children}</div>
       </main>
     </div>

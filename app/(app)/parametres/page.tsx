@@ -82,16 +82,16 @@ export default async function PageParametres() {
                         {m.mot} {m.format ? <span className="pastille ml-2">{formatPar(m.format)?.nom}</span> : null}
                       </span>
                       <label className="secondaire flex items-center gap-2">Poids
-                        <input name="poids" type="number" defaultValue={m.poids} className="champ !min-h-9 !w-20 !py-1" />
+                        <input name="poids" type="number" defaultValue={m.poids} className="champ !min-h-11 lg:!min-h-9 !w-20 !py-1" />
                       </label>
                       <label className="secondaire flex items-center gap-2">
                         <input name="actif" type="checkbox" defaultChecked={m.actif} /> Actif
                       </label>
-                      <button className="btn-secondaire !min-h-9 !px-4 !text-[14px]">Enregistrer</button>
+                      <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-4 !text-[14px]">Enregistrer</button>
                     </form>
                     <form action={supprimerMotCle}>
                       <input type="hidden" name="id" value={m.id} />
-                      <button className="btn-danger !min-h-9 !px-4 !text-[14px]" aria-label={`Supprimer ${m.mot}`}>Supprimer</button>
+                      <button className="btn-danger !min-h-11 lg:!min-h-9 !px-4 !text-[14px]" aria-label={`Supprimer ${m.mot}`}>Supprimer</button>
                     </form>
                   </li>
                 ))}
