@@ -12,7 +12,9 @@ import { BoutonActualiser } from "./BoutonActualiser";
 import { ChoixFormat } from "./ChoixFormat";
 import { ignorer, mettreEnVeille, remettreAuFlux, transformer } from "./actions";
 import { Bouton } from "@/components/ui/Bouton";
+import { BoutonAction } from "@/components/ui/BoutonAction";
 import { CarteRapide } from "@/components/ui/CarteRapide";
+import { garderArticle } from "../bibliotheque/actions";
 
 export const metadata: Metadata = { title: "Flux d'actualité" };
 export const maxDuration = 60;
@@ -178,7 +180,8 @@ export default async function PageFlux({
                       <form action={remettreAuFlux} data-sortant><input type="hidden" name="id" value={d.id} />
                         <Bouton className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><Undo2 size={16} strokeWidth={2.4} aria-hidden />Remettre</Bouton></form>
                     ) : null}
-                    <span className="ml-auto flex items-center gap-3">
+                    <BoutonAction action={garderArticle} champs={{ ids: d.id }} afficherOk className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Garder</BoutonAction>
+                    <span className="ml-auto flex max-w-full flex-wrap items-center gap-3">
                       <StickerFormat format={d.format_suggere} hauteur={28} rang={i} />
                       <ChoixFormat id={d.id} valeur={d.format_suggere} />
                     </span>

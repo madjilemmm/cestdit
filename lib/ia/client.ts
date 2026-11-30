@@ -46,7 +46,7 @@ async function choisirModele(): Promise<string> {
 }
 
 /** Demande une réponse JSON à l'IA. Lève une ErreurIA lisible si ça ne marche pas. */
-export async function demanderJSON(systeme: string, utilisateur: string): Promise<{ json: unknown; modele: string }> {
+export async function demanderJSON(systeme: string, utilisateur: string, options: { maxTokens?: number } = {}): Promise<{ json: unknown; modele: string }> {
   if (!iaConfiguree()) throw new ErreurIA("Aucune clé IA configurée.", "cle");
   const modele = await choisirModele();
   let rep: Response;
@@ -55,7 +55,7 @@ export async function demanderJSON(systeme: string, utilisateur: string): Promis
       method: "POST",
       headers: entetes(),
       body: JSON.stringify({
-        model: modele, temperature: 0, max_tokens: 700,
+        model: modele, temperature: options.maxTokens && options.maxTokens > 700 ? 0.4 : 0, max_tokens: options.maxTokens ?? 700,
         response_format: { type: "json_object" },
         messages: [{ role: "system", content: systeme }, { role: "user", content: utilisateur }],
       }),

@@ -21,7 +21,8 @@ export default async function TableauDeBord() {
   const lundi = lundiDe(aujourdhuiParis());
   const dimanche = ajouterJours(lundi, 6);
 
-  const [chaudes, semaine, bloques, agenda, nbEnCours, nbNouvelles, analyses, reglages] = await Promise.all([
+  const jourDesIdees = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
+  const [chaudes, semaine, bloques, agenda, nbEnCours, nbNouvelles, analyses, reglages, idees] = await Promise.all([
     supabase.from("depeches").select("id, titre, score, nb_sources, format_suggere, publiee_le, sources_flux(nom)")
       .eq("statut", "nouvelle").gte("publiee_le", new Date(Date.now() - 48 * 3_600_000).toISOString())
       .order("score", { ascending: false }).limit(5),
@@ -33,7 +34,9 @@ export default async function TableauDeBord() {
     supabase.from("depeches").select("id", { count: "exact", head: true }).eq("statut", "nouvelle"),
     supabase.from("analyses_pluralisme").select("score, score_manuel, sujet:sujets(modifie_le)").order("analyse_le", { ascending: false }).limit(80),
     lireParametres(supabase),
+    supabase.from("idees_ia").select("id, titre, format, urgence").eq("jour", jourDesIdees).eq("statut", "proposee").order("urgence").limit(4),
   ]);
+  const ideesDuJour = (idees.data ?? []) as { id: string; titre: string; format: string | null; urgence: string }[];
   const depuisCap = Date.now() - reglages.pluralisme_jours * 86_400_000;
   const notes = ((analyses.data ?? []) as unknown as { score: number; score_manuel: number | null; sujet: { modifie_le: string } | null }[])
     .filter((a) => a.sujet && new Date(a.sujet.modifie_le).getTime() >= depuisCap);
@@ -64,6 +67,26 @@ export default async function TableauDeBord() {
           <span className="bg-jaune-signal flex size-12 shrink-0 items-center justify-center rounded-pastille"><CalendarDays size={22} strokeWidth={2.4} aria-hidden /></span>
           <span><span className="titre-carte block">La semaine</span><span className="secondaire discret">{pubs.length} publication{pubs.length > 1 ? "s" : ""} prévue{pubs.length > 1 ? "s" : ""}</span></span>
         </Link>
+      </section>
+
+      <section className="carte mb-5" aria-labelledby="d-idees">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="d-idees" className="titre-carte">Idées du jour</h2>
+          <Link href="/idees" className="corps-fort text-bleu-direct underline underline-offset-4">Voir toutes les idées</Link>
+        </div>
+        {ideesDuJour.length === 0 ? (
+          <Didascalie>{DIDASCALIES.vide}</Didascalie>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {ideesDuJour.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center gap-3">
+                <StickerFormat format={i.format} hauteur={24} />
+                <Link href="/idees" className="corps-fort min-w-0 flex-1 no-underline hover:underline">{i.titre}</Link>
+                {i.urgence === "aujourdhui" ? <span className="pastille pastille-jaune">Aujourd&apos;hui</span> : null}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <Link href="/pluralisme" className="carte mb-5 flex flex-col gap-4 no-underline sm:flex-row sm:items-center">

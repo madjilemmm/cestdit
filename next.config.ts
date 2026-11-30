@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
   },
   // La charte est lue par une route : on s'assure qu'elle est bien embarquée sur Vercel.
   outputFileTracingIncludes: { "/api/ressources/charte": ["./CHARTE-GRAPHIQUE.md"] },
+  async redirects() {
+    return [
+      { source: "/audience", destination: "/faq", permanent: false },
+      { source: "/voix-des-jeunes", destination: "/", permanent: false },
+      { source: "/promesses", destination: "/", permanent: false },
+      { source: "/corrections", destination: "/", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

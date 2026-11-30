@@ -25,6 +25,7 @@ Supabase héberge la base de données et les comptes de connexion.
 4. Recommence avec `supabase/migrations/0002_camps_partis_flux.sql` : elle ajoute les camps (de gauche à droite), 27 partis, les mots-clés du score et les sources RSS.
 5. Puis `supabase/migrations/0003_analyse_pluralisme.sql` : elle ajoute l'analyse automatique du pluralisme.
 6. Puis `0004_format_monde_dit.sql`, **puis, dans une exécution séparée**, `0005_mots_cles_monde_dit.sql` : elles ajoutent le format « monde-dit. » (actu internationale).
+7. Puis `0006_idees_veille_bibliotheque_faq.sql` : elle ajoute les idées du jour, la veille réseaux sociaux, la bibliothèque et la FAQ.
 
 > **RLS**, c'est quoi ? *Row Level Security* : c'est la base de données elle-même qui refuse
 > l'accès à quelqu'un qui n'est pas connecté. Même si on se trompait dans le site, la base resterait fermée.
@@ -185,7 +186,14 @@ Bon à savoir :
 - Une IA peut se tromper : chaque note est expliquée, et tu peux la **corriger à la main** (la correction prime).
 - Autre fournisseur gratuit compatible (Mistral, OpenRouter, Gemini…) : ajoute `LLM_API_URL` et `LLM_MODEL`.
 
-## 10. Ce qui est volontairement simple
+## 10. Idées du jour, veille et bibliothèque
+
+- **Idées du jour** : chaque matin (dès 6 h à Paris, au premier passage du cron), l'IA propose ~6 idées de sujets d'après les actus, les tendances, l'agenda de la semaine et les formats qui marchent chez toi (tes stats). « Retenir » en fait un sujet, avec ses sources. Sans clé IA, tu as des idées simples (les actus les plus reprises). Le bouton « Nouvelles idées » les refait à tout moment.
+- **Réseaux sociaux** : lecture automatique de **Google Trends France** et du **fediverse francophone** (Mastodon : hashtags et articles les plus partagés), classées par ce qui touche tes thèmes. **TikTok, Instagram, YouTube et X ne donnent pas leurs tendances gratuitement** : on les note à la main (« Noter une tendance »). Instances lues : `piaille.fr` et `mamot.fr` (changeables avec la variable `VEILLE_INSTANCES_MASTODON`).
+- **Bibliothèque** : « À lire, croisés » regroupe les articles de médias différents sur le même sujet (un dossier = au moins deux médias), avec un bouton « Comparer avec l'IA » (points communs, différences, à vérifier). « Ma bibliothèque » garde ce qui vaut le coup, avec tes tags.
+- **FAQ & langage** : les questions qu'on nous pose et ce qu'on répond, pour que toute l'équipe dise la même chose. L'IA propose un brouillon ; « Vérifié » exige au moins une source.
+
+## 11. Ce qui est volontairement simple
 
 - **Le score du flux** vient de règles (mots-clés, nombre de médias, fraîcheur), pas d'une IA. Tout se règle dans **Paramètres** (réservé aux admins).
 - **Agenda politique** : saisie à la main. Aucune source gratuite d'import n'est branchée.
