@@ -53,11 +53,12 @@ export const PRIORITES = [
 
 /**
  * Couleurs des graphiques : on les fait TOURNER (jamais une couleur par parti ou camp).
- * Le décalage change chaque semaine ; l'orange est loin du bleu dans la suite.
+ * Pensées pour des blocs `encre` (jamais l'encre elle-même) ; bleu, papier et orange ne sont jamais voisins.
+ * Le décalage change chaque semaine.
  */
 export const COULEURS_GRAPHIQUE = [
-  "var(--rose-bulle)", "var(--jaune-signal)", "var(--vert-menthe)", "var(--bleu-direct)",
-  "var(--encre)", "var(--orange-tampon)",
+  "var(--rose-bulle)", "var(--orange-tampon)", "var(--jaune-signal)",
+  "var(--bleu-direct)", "var(--vert-menthe)", "var(--papier)",
 ];
 
 export function numeroSemaine(d = new Date()): number {

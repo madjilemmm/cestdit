@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // La charte est lue par une route : on s'assure qu'elle est bien embarquée sur Vercel.
+  outputFileTracingIncludes: { "/api/ressources/charte": ["./CHARTE-GRAPHIQUE.md"] },
   async headers() {
     return [
       {

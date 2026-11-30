@@ -3,9 +3,9 @@
 Site interne, privé, pour piloter la production du média. Gratuit de bout en bout :
 Next.js + Supabase (offre gratuite) + Vercel (offre Hobby) + GitHub Actions.
 
-> **Où en est le projet ?** Étape 1 faite : connexion, protection du site, navigation,
-> gestion de l'équipe, base de données complète. Les autres modules arrivent ensuite
-> (flux d'actualité d'abord). Leurs pages affichent « À venir » en attendant.
+> **Où en est le projet ?** Tous les modules sont là : connexion, équipe, flux d'actualité, sujets, pipeline,
+> calendrier, scripts, sources & fact-checking, baromètre de pluralisme, corrections, agenda, promesses,
+> voix des jeunes, questions de l'audience, stats, contacts, ressources de marque, paramètres.
 
 ---
 
@@ -22,6 +22,7 @@ Supabase héberge la base de données et les comptes de connexion.
 1. Menu de gauche : **SQL Editor** → **New query**.
 2. Ouvre le fichier `supabase/migrations/0001_schema_initial.sql`, copie tout, colle, clique **Run**.
 3. Tu dois voir « Success ». (À ne faire qu'une seule fois.)
+4. Recommence avec `supabase/migrations/0002_camps_partis_flux.sql` : elle ajoute les camps (de gauche à droite), 27 partis, les mots-clés du score et les sources RSS.
 
 > **RLS**, c'est quoi ? *Row Level Security* : c'est la base de données elle-même qui refuse
 > l'accès à quelqu'un qui n'est pas connecté. Même si on se trompait dans le site, la base resterait fermée.
@@ -130,9 +131,26 @@ son mot de passe, et entre. Dans la même page, tu peux changer un rôle ou reti
 
 ## 7. Rafraîchissement automatique du flux (GitHub Actions)
 
-*Arrive avec l'étape 2 (flux d'actualité) : la route `/api/flux/refresh` et le fichier
-`.github/workflows/` seront ajoutés, avec les deux secrets à créer côté GitHub
-(`SITE_URL` et `CRON_SECRET`).*
+Vercel gratuit ne permet qu'une tâche planifiée par jour. GitHub Actions (gratuit) appelle donc le site toutes les 30 minutes.
+
+1. Choisis un secret : `openssl rand -hex 32`. C'est ton `CRON_SECRET` (le même sur Vercel et sur GitHub).
+2. Sur GitHub, dans ton dépôt : **Settings → Secrets and variables → Actions → New repository secret**. Crée :
+   - `SITE_URL` : l'adresse du site, par exemple `https://cestdit.vercel.app`
+   - `CRON_SECRET` : le secret de l'étape 1
+3. Le fichier `.github/workflows/flux.yml` fait le reste. Pour tester tout de suite : onglet **Actions → Rafraîchir le flux d'actualité → Run workflow**.
+
+À savoir :
+- GitHub peut décaler l'horaire de quelques minutes, et **désactive les tâches planifiées d'un dépôt sans activité pendant 60 jours** : il suffit de les réactiver dans l'onglet Actions.
+- En passant tous les jours, ce rafraîchissement évite aussi que Supabase gratuit mette le projet en pause.
+- Le bouton « Actualiser » du flux fait la même chose à la main.
+- Si un média ne répond pas (certains bloquent les lectures automatiques), la page **Flux → Gérer les sources RSS** montre sa dernière erreur.
+
+## 8. Ce qui est volontairement simple
+
+- **Le score du flux** vient de règles (mots-clés, nombre de médias, fraîcheur), pas d'une IA. Tout se règle dans **Paramètres** (réservé aux admins).
+- **Agenda politique** : saisie à la main. Aucune source gratuite d'import n'est branchée.
+- **Photos de personnalités** : le baromètre compte les citations par camp ; il n'affiche pas de photos.
+- **Camps et partis** : le classement de départ est modifiable dans **Baromètre de pluralisme**. Aucune couleur n'est liée à un parti ; les couleurs des graphiques tournent chaque semaine.
 
 ---
 
