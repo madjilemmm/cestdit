@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { exigerProfil, messageErreur, nombreOuNull, texte, type Etat } from "@/lib/actions";
 import { dateValide, lundiDe } from "@/lib/dates";
+import { IDS_FORMATS } from "@/lib/constantes";
 import { createClient } from "@/lib/supabase/server";
 
-const FORMATS = ["cestdit", "contredit", "non_dit", "oui_dit", "interdit", "predit", "cest_toi_qui_ldis"];
+const FORMATS = IDS_FORMATS;
 
 export async function enregistrerStats(_p: Etat, f: FormData): Promise<Etat> {
   const profil = await exigerProfil();

@@ -1,7 +1,7 @@
 import { enCommun, jaccard, jetons, normaliser } from "./texte";
 
 export type FormatDit =
-  | "cestdit" | "contredit" | "non_dit" | "oui_dit" | "interdit" | "predit" | "cest_toi_qui_ldis";
+  | "cestdit" | "contredit" | "non_dit" | "oui_dit" | "interdit" | "predit" | "cest_toi_qui_ldis" | "monde_dit";
 
 export type MotCle = {
   mot: string;

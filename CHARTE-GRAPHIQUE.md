@@ -141,6 +141,7 @@ Chaque format a **son sticker officiel** (mini-tribune + nom du format dans une 
 | `interdit.` | `format-interdit.svg` | orange | Ce que la loi permet ou non |
 | `prédit.` | `format-predit.svg` | jaune | Le suivi des promesses |
 | `c'est toi qui l'dis.` | `format-cest-toi-qui-ldis.svg` | papier | Le micro tendu aux 16-30 ans |
+| `monde-dit.` | `format-monde-dit.svg` | papier, contour bleu-direct | L'actu internationale (ajouté par l'équipe) |
 
 - **Un seul sticker par élément** (carte, ligne, sujet).
 - **Jamais un sticker sur un fond de sa propre couleur** (ex. pas `prédit.` sur une carte jaune).

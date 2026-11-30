@@ -1,7 +1,7 @@
 /** Listes de la charte : formats « -dit », concepts, étapes du pipeline, plateformes. */
 
 export type FormatId =
-  | "cestdit" | "contredit" | "non_dit" | "oui_dit" | "interdit" | "predit" | "cest_toi_qui_ldis";
+  | "cestdit" | "contredit" | "non_dit" | "oui_dit" | "interdit" | "predit" | "cest_toi_qui_ldis" | "monde_dit";
 
 export const FORMATS: {
   id: FormatId; nom: string; sens: string; fichier: string; ratio: number;
@@ -15,7 +15,11 @@ export const FORMATS: {
   { id: "interdit", nom: "interdit.", sens: "Ce que la loi permet ou non", fichier: "format-interdit.svg", ratio: 659.0 / 213.3, couleur: "orange" },
   { id: "predit", nom: "prédit.", sens: "Le suivi des promesses", fichier: "format-predit.svg", ratio: 573.6 / 226.8, couleur: "jaune" },
   { id: "cest_toi_qui_ldis", nom: "c'est toi qui l'dis.", sens: "Le micro tendu aux 16-30 ans", fichier: "format-cest-toi-qui-ldis.svg", ratio: 1109.2 / 226.8, couleur: "papier" },
+  // Ajouté par l'équipe : l'actu internationale. Sticker créé dans le même gabarit (papier, contour bleu-direct).
+  { id: "monde_dit", nom: "monde-dit.", sens: "L'actu internationale", fichier: "format-monde-dit.svg", ratio: 3.781, couleur: "papier" },
 ];
+
+export const IDS_FORMATS: string[] = FORMATS.map((f) => f.id);
 
 export const formatPar = (id: string | null | undefined) => FORMATS.find((f) => f.id === id) ?? null;
 

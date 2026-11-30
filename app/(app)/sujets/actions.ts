@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { coche, exigerProfil, messageErreur, texte, texteOuNull, type Etat } from "@/lib/actions";
+import { IDS_FORMATS } from "@/lib/constantes";
 import { createClient } from "@/lib/supabase/server";
 
-const FORMATS = ["cestdit", "contredit", "non_dit", "oui_dit", "interdit", "predit", "cest_toi_qui_ldis"];
+const FORMATS = IDS_FORMATS;
 const CONCEPTS = ["A", "B", "C"];
 const PRIORITES = ["basse", "normale", "haute"];
 const STATUTS = ["idee", "recherche", "script", "visuel_montage", "relecture", "valide", "publie"];

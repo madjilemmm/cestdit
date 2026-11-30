@@ -24,6 +24,7 @@ Supabase héberge la base de données et les comptes de connexion.
 3. Tu dois voir « Success ». (À ne faire qu'une seule fois.)
 4. Recommence avec `supabase/migrations/0002_camps_partis_flux.sql` : elle ajoute les camps (de gauche à droite), 27 partis, les mots-clés du score et les sources RSS.
 5. Puis `supabase/migrations/0003_analyse_pluralisme.sql` : elle ajoute l'analyse automatique du pluralisme.
+6. Puis `0004_format_monde_dit.sql`, **puis, dans une exécution séparée**, `0005_mots_cles_monde_dit.sql` : elles ajoutent le format « monde-dit. » (actu internationale).
 
 > **RLS**, c'est quoi ? *Row Level Security* : c'est la base de données elle-même qui refuse
 > l'accès à quelqu'un qui n'est pas connecté. Même si on se trompait dans le site, la base resterait fermée.
