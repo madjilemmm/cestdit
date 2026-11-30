@@ -137,7 +137,7 @@ insert into public.mots_cles (mot, categorie, poids, format) values
   ('interdit', 'format', 3, 'interdit'), ('interdiction', 'format', 3, 'interdit'),
   ('autorisé', 'format', 2, 'interdit'), ('illégal', 'format', 3, 'interdit'),
   ('amende', 'format', 2, 'interdit'), ('sanction', 'format', 1, 'interdit'),
-  ('décret', 'format', 2, 'interdit'), ('loi', 'format', 1, 'interdit'),
+  ('décret', 'format', 2, 'interdit'),
   ('promesse', 'format', 3, 'predit'), ('promis', 'format', 3, 'predit'),
   ('engagement', 'format', 2, 'predit'), ('programme', 'format', 1, 'predit'),
   ('bilan', 'format', 2, 'predit'), ('quinquennat', 'format', 2, 'predit'),

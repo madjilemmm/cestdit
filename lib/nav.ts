@@ -15,6 +15,7 @@ import {
   Mic,
   Rss,
   Scale,
+  Settings,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -46,5 +47,6 @@ export const MODULES: Module[] = [
   { slug: "stats", href: "/stats", nom: "Stats", aQuoiCaSert: "Vues, abonnés, engagement : ta saisie de la semaine.", icone: ChartColumn },
   { slug: "contacts", href: "/contacts", nom: "Contacts", aQuoiCaSert: "Élus, experts, journalistes, partenaires.", icone: BookUser },
   { slug: "ressources", href: "/ressources", nom: "Ressources de marque", aQuoiCaSert: "La charte, les logos et les stickers à télécharger.", icone: FolderDown },
+  { slug: "parametres", href: "/parametres", nom: "Paramètres", aQuoiCaSert: "Règle le score du flux et les seuils d'alerte.", icone: Settings, adminSeulement: true },
   { slug: "equipe", href: "/equipe", nom: "Équipe", aQuoiCaSert: "Invite, retire, donne les rôles.", icone: Users, adminSeulement: true },
 ];
