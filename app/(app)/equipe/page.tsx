@@ -5,6 +5,7 @@ import { exigerAdmin, type Profil } from "@/lib/profil";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { changerRole } from "./actions";
+import { BoutonLien } from "./BoutonLien";
 import { BoutonRetirer } from "./BoutonRetirer";
 import { FormulaireInvitation } from "./FormulaireInvitation";
 import { Bouton } from "@/components/ui/Bouton";
@@ -55,7 +56,8 @@ export default async function PageEquipe() {
                     </div>
 
                     {estMoi ? null : (
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex flex-wrap items-start gap-3">
+                        <BoutonLien id={m.id} />
                         <form action={changerRole} className="flex items-center gap-2">
                           <input type="hidden" name="id" value={m.id} />
                           <input type="hidden" name="role" value={m.role === "admin" ? "membre" : "admin"} />

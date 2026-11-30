@@ -148,7 +148,26 @@ Vercel gratuit ne permet qu'une tâche planifiée par jour. GitHub Actions (grat
 - Le bouton « Actualiser » du flux fait la même chose à la main.
 - Si un média ne répond pas (certains bloquent les lectures automatiques), la page **Flux → Gérer les sources RSS** montre sa dernière erreur.
 
-## 8. IA gratuite pour le pluralisme
+## 8. Emails (invitations, mot de passe oublié)
+
+**Important :** l'envoi d'emails *inclus gratuitement* par Supabase ne livre qu'aux adresses des membres de **ton compte Supabase**,
+et il est limité à quelques emails par heure. Une personne de l'équipe qui n'est pas dans ton compte Supabase ne recevra donc **rien**.
+
+Le site marche quand même, sans email :
+- **Équipe → Invite quelqu'un → Créer le lien d'invitation** : tu copies le lien et tu l'envoies par message (WhatsApp, Signal, SMS…).
+- **Équipe → Nouveau lien** (sur la ligne d'un membre) : pour une invitation expirée ou un mot de passe oublié.
+
+Pour que les emails partent vraiment, branche un envoi gratuit dans Supabase (**Project Settings → Authentication → SMTP Settings → Enable custom SMTP**) :
+1. Crée un compte gratuit chez un service d'envoi : **Brevo** (300 emails/jour gratuits) ou **Resend** (100/jour, demande un nom de domaine).
+2. Copie l'adresse du serveur (host), le port, l'identifiant et le mot de passe SMTP donnés par le service.
+3. Colle-les dans Supabase, avec une adresse d'expéditeur validée chez le service.
+4. Reviens dans **Authentication → Email Templates** : les deux modèles (invitation, mot de passe oublié) du §1 doivent être en place.
+
+**Si le lien de l'email commence par `localhost`** : dans Supabase, **Authentication → URL Configuration → Site URL**, remplace `http://localhost:3000` par l'adresse du site (`https://cestdit.vercel.app`), et ajoute-la aussi dans *Redirect URLs*. Les emails déjà envoyés gardent l'ancienne adresse : renvoie un lien (bouton **Nouveau lien**).
+
+Les liens d'invitation valent **1 heure** par défaut : tu peux l'allonger (jusqu'à 24 h) dans **Authentication → Sign In / Providers → Email → Email OTP Expiration**.
+
+## 9. IA gratuite pour le pluralisme
 
 Le site lit chaque sujet traité (angle, script, citations) et note l'orientation de son **traitement** :
 de -2 (extrême gauche) à +2 (extrême droite), 0 = centre. Il en déduit où tu penches et comment recentrer.
@@ -166,7 +185,7 @@ Bon à savoir :
 - Une IA peut se tromper : chaque note est expliquée, et tu peux la **corriger à la main** (la correction prime).
 - Autre fournisseur gratuit compatible (Mistral, OpenRouter, Gemini…) : ajoute `LLM_API_URL` et `LLM_MODEL`.
 
-## 9. Ce qui est volontairement simple
+## 10. Ce qui est volontairement simple
 
 - **Le score du flux** vient de règles (mots-clés, nombre de médias, fraîcheur), pas d'une IA. Tout se règle dans **Paramètres** (réservé aux admins).
 - **Agenda politique** : saisie à la main. Aucune source gratuite d'import n'est branchée.
