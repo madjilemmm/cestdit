@@ -16,8 +16,20 @@ export async function connexion(_prev: EtatConnexion, formData: FormData): Promi
   const { error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
 
   if (error) {
-    // Même message dans tous les cas : on ne dit pas si c'est l'email ou le mot de passe.
-    return { erreur: "Email ou mot de passe incorrect. Réessaie." };
+    console.error("connexion refusée:", error.status, error.code, error.message);
+    // Identifiants faux : même message pour l'email et le mot de passe (on ne dit pas lequel).
+    if (error.code === "invalid_credentials" || error.code === "email_not_confirmed") {
+      return {
+        erreur:
+          error.code === "email_not_confirmed"
+            ? "Ce compte n'est pas encore confirmé. Demande à un admin de le confirmer."
+            : "Email ou mot de passe incorrect. Réessaie.",
+      };
+    }
+    // Autre cause : problème de configuration ou de réseau, pas de tes identifiants.
+    return {
+      erreur: `Le serveur ne répond pas comme prévu (code : ${error.code ?? error.status ?? "inconnu"}). Ce n'est probablement pas ton mot de passe : vérifie la configuration Supabase.`,
+    };
   }
   return { ok: true };
 }
