@@ -8,6 +8,7 @@ import { formaterDate } from "@/lib/constantes";
 import { exigerProfil } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterSource, basculerSource, supprimerSource } from "./actions";
+import { Bouton } from "@/components/ui/Bouton";
 
 export const metadata: Metadata = { title: "Sources RSS" };
 
@@ -56,13 +57,13 @@ export default async function PageSourcesFlux() {
                 <form action={basculerSource}>
                   <input type="hidden" name="id" value={s.id} />
                   <input type="hidden" name="actif" value={String(!s.actif)} />
-                  <button className="btn-secondaire">{s.actif ? "Désactiver" : "Activer"}</button>
+                  <Bouton className="btn-secondaire">{s.actif ? "Désactiver" : "Activer"}</Bouton>
                 </form>
                 <Fenetre variante="secondaire" bouton="Supprimer" titre={`Supprimer ${s.nom} ?`}>
                   <p className="corps mb-4">Ses dépêches déjà reçues restent dans le flux. Tu peux aussi seulement la désactiver.</p>
                   <form action={supprimerSource} className="flex justify-end">
                     <input type="hidden" name="id" value={s.id} />
-                    <button className="btn-tampon px-5 py-3">Supprimer</button>
+                    <Bouton className="btn-tampon px-5 py-3">Supprimer</Bouton>
                   </form>
                 </Fenetre>
               </div>

@@ -7,6 +7,7 @@ import { lireParametres, PARAMETRES } from "@/lib/parametres";
 import { exigerAdmin } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterMotCle, enregistrerReglages, majMotCle, supprimerMotCle } from "./actions";
+import { Bouton } from "@/components/ui/Bouton";
 
 export const metadata: Metadata = { title: "Paramètres" };
 
@@ -87,11 +88,11 @@ export default async function PageParametres() {
                       <label className="secondaire flex items-center gap-2">
                         <input name="actif" type="checkbox" defaultChecked={m.actif} /> Actif
                       </label>
-                      <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-4 !text-[14px]">Enregistrer</button>
+                      <Bouton className="btn-secondaire !min-h-11 lg:!min-h-9 !px-4 !text-[14px]">Enregistrer</Bouton>
                     </form>
                     <form action={supprimerMotCle}>
                       <input type="hidden" name="id" value={m.id} />
-                      <button className="btn-danger !min-h-11 lg:!min-h-9 !px-4 !text-[14px]" aria-label={`Supprimer ${m.mot}`}>Supprimer</button>
+                      <Bouton className="btn-danger !min-h-11 lg:!min-h-9 !px-4 !text-[14px]" aria-label={`Supprimer ${m.mot}`}>Supprimer</Bouton>
                     </form>
                   </li>
                 ))}

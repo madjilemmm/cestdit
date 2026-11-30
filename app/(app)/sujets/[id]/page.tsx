@@ -16,6 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 import { majSujet, supprimerSujet } from "../actions";
 import { PublicationsSujet } from "@/components/PublicationsSujet";
 import { ActeursSujet } from "@/components/ActeursSujet";
+import { Bouton } from "@/components/ui/Bouton";
 
 export const metadata: Metadata = { title: "Sujet" };
 
@@ -124,7 +125,7 @@ export default async function PageSujet({ params }: { params: Promise<{ id: stri
           <p className="corps mb-4">Ses sources, son script et ses publications prévues disparaissent aussi. On ne revient pas en arrière.</p>
           <form action={supprimerSujet} className="flex justify-end">
             <input type="hidden" name="id" value={s.id} />
-            <button className="btn-tampon px-5 py-3">Supprimer</button>
+            <Bouton className="btn-tampon px-5 py-3">Supprimer</Bouton>
           </form>
         </Fenetre>
       </div>

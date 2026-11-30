@@ -9,6 +9,7 @@ export const PARAMETRES = [
   { groupe: "Flux d'actualité", cle: "flux_titre_en_plus", nom: "Poids du titre", aide: "Un mot-clé dans le titre compte ce nombre de fois plus que dans le résumé.", defaut: 2 },
   { groupe: "Flux d'actualité", cle: "flux_fenetre_jours", nom: "Âge maximum (jours)", aide: "On ignore les dépêches plus vieilles que ça.", defaut: 7 },
   { groupe: "Flux d'actualité", cle: "flux_purge_jours", nom: "Purge (jours)", aide: "Les dépêches non traitées plus vieilles que ça sont supprimées.", defaut: 30 },
+  { groupe: "Baromètre de pluralisme", cle: "pluralisme_ecart", nom: "Écart toléré au centre", aide: "De -2 (extrême gauche) à +2 (extrême droite). En dessous de cet écart, on dit « bien centré ».", defaut: 0.5 },
   { groupe: "Baromètre de pluralisme", cle: "pluralisme_jours", nom: "Période analysée (jours)", aide: "Le baromètre regarde les contenus publiés sur cette durée.", defaut: 30 },
   { groupe: "Baromètre de pluralisme", cle: "pluralisme_seuil_haut", nom: "Seuil de sur-représentation (%)", aide: "Alerte si un camp dépasse cette part des citations.", defaut: 40 },
   { groupe: "Baromètre de pluralisme", cle: "pluralisme_seuil_bas", nom: "Seuil de sous-représentation (%)", aide: "Alerte si un camp (hors « Autres ») est sous cette part.", defaut: 5 },

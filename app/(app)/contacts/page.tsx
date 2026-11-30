@@ -9,6 +9,7 @@ import { FormulaireAction } from "@/components/ui/FormulaireAction";
 import { exigerProfil } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterContact, majContact, supprimerContact } from "./actions";
+import { Bouton } from "@/components/ui/Bouton";
 
 export const metadata: Metadata = { title: "Contacts" };
 
@@ -41,7 +42,7 @@ export default async function PageContacts({ searchParams }: { searchParams: Pro
           <select id="type" name="type" defaultValue={p.type ?? ""} className="champ"><option value="">Tous</option>{TYPES_CONTACT.map((t) => <option key={t.id} value={t.id}>{t.nom}</option>)}</select></div>
         <div><label className="etiquette" htmlFor="tag">Tag</label>
           <select id="tag" name="tag" defaultValue={p.tag ?? ""} className="champ"><option value="">Tous</option>{tags.map((t) => <option key={t} value={t}>{t}</option>)}</select></div>
-        <div className="flex gap-2 sm:col-span-4"><button className="btn-primaire">Filtrer</button><Link href="/contacts" className="btn-secondaire">Réinitialiser</Link></div>
+        <div className="flex gap-2 sm:col-span-4"><Bouton className="btn-primaire">Filtrer</Bouton><Link href="/contacts" className="btn-secondaire">Réinitialiser</Link></div>
       </form>
       {contacts.length === 0 ? <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie></div> : (
         <ul className="grid gap-4 md:grid-cols-2">
@@ -60,7 +61,7 @@ export default async function PageContacts({ searchParams }: { searchParams: Pro
                 <Fenetre variante="secondaire" bouton="Modifier" titre={c.nom} large>
                   <FormulaireAction action={majContact} reinitialiser={false}><ChampsContact c={c} /></FormulaireAction>
                 </Fenetre>
-                <form action={supprimerContact}><input type="hidden" name="id" value={c.id} /><button className="btn-secondaire">Supprimer</button></form>
+                <form action={supprimerContact}><input type="hidden" name="id" value={c.id} /><Bouton className="btn-secondaire">Supprimer</Bouton></form>
               </div>
             </li>
           ))}

@@ -11,6 +11,7 @@ import { aujourdhuiParis, libelle, lundiDe } from "@/lib/dates";
 import { exigerProfil } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/server";
 import { enregistrerStats, supprimerStats } from "./actions";
+import { Bouton } from "@/components/ui/Bouton";
 
 export const metadata: Metadata = { title: "Stats" };
 
@@ -120,7 +121,7 @@ export default async function PageStats({ searchParams }: { searchParams: Promis
                       <td className="corps px-4 py-2">{new Intl.NumberFormat("fr-FR").format(l.vues)}</td>
                       <td className="corps px-4 py-2">{new Intl.NumberFormat("fr-FR").format(l.abonnes)}</td>
                       <td className="corps px-4 py-2">{new Intl.NumberFormat("fr-FR").format(l.engagement)}</td>
-                      <td className="px-4 py-2"><form action={supprimerStats}><input type="hidden" name="id" value={l.id} /><button className="btn-secondaire !min-h-11 lg:!min-h-8 !px-3 !text-[13px]">Retirer</button></form></td>
+                      <td className="px-4 py-2"><form action={supprimerStats}><input type="hidden" name="id" value={l.id} /><Bouton className="btn-secondaire !min-h-11 lg:!min-h-8 !px-3 !text-[13px]">Retirer</Bouton></form></td>
                     </tr>
                   ))}
                 </tbody>

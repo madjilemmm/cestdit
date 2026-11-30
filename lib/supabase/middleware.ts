@@ -55,11 +55,12 @@ export async function updateSession(request: NextRequest) {
   );
 
   // getUser() vérifie le jeton auprès de Supabase (pas seulement le cookie).
-  // Si Supabase ne répond pas, on considère la personne comme non connectée (accès fermé).
-  let user = null;
+  // getClaims vérifie la signature du jeton en local (rapide) quand le projet utilise des clés asymétriques,
+  // et interroge Supabase sinon. Si rien ne répond, on considère la personne comme non connectée (accès fermé).
+  let user: object | null = null;
   try {
-    const { data } = await supabase.auth.getUser();
-    user = data.user;
+    const { data } = await supabase.auth.getClaims();
+    user = data?.claims ?? null;
   } catch {
     user = null;
   }

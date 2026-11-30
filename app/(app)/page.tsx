@@ -5,6 +5,8 @@ import { Didascalie, DIDASCALIES } from "@/components/Didascalie";
 import { PageTitre } from "@/components/PageTitre";
 import { PastilleStatut } from "@/components/PastilleStatut";
 import { StickerFormat } from "@/components/StickerFormat";
+import { bandeDe, calculerCap, noteRetenue } from "@/lib/ia/cap";
+import { lireParametres } from "@/lib/parametres";
 import { formaterDate, formaterDateHeure, plateformePar } from "@/lib/constantes";
 import { aujourdhuiParis, ajouterJours, lundiDe } from "@/lib/dates";
 import { exigerProfil } from "@/lib/profil";
@@ -19,7 +21,7 @@ export default async function TableauDeBord() {
   const lundi = lundiDe(aujourdhuiParis());
   const dimanche = ajouterJours(lundi, 6);
 
-  const [chaudes, semaine, bloques, agenda, nbEnCours, nbNouvelles] = await Promise.all([
+  const [chaudes, semaine, bloques, agenda, nbEnCours, nbNouvelles, analyses, reglages] = await Promise.all([
     supabase.from("depeches").select("id, titre, score, nb_sources, format_suggere, publiee_le, sources_flux(nom)")
       .eq("statut", "nouvelle").gte("publiee_le", new Date(Date.now() - 48 * 3_600_000).toISOString())
       .order("score", { ascending: false }).limit(5),
@@ -29,7 +31,14 @@ export default async function TableauDeBord() {
     supabase.from("agenda").select("id, titre, type, date_debut").gte("date_debut", new Date().toISOString()).order("date_debut").limit(5),
     supabase.from("sujets").select("id", { count: "exact", head: true }).neq("statut", "publie"),
     supabase.from("depeches").select("id", { count: "exact", head: true }).eq("statut", "nouvelle"),
+    supabase.from("analyses_pluralisme").select("score, score_manuel, sujet:sujets(modifie_le)").order("analyse_le", { ascending: false }).limit(80),
+    lireParametres(supabase),
   ]);
+  const depuisCap = Date.now() - reglages.pluralisme_jours * 86_400_000;
+  const notes = ((analyses.data ?? []) as unknown as { score: number; score_manuel: number | null; sujet: { modifie_le: string } | null }[])
+    .filter((a) => a.sujet && new Date(a.sujet.modifie_le).getTime() >= depuisCap);
+  const cap = calculerCap(notes, reglages.pluralisme_ecart);
+  const positionCap = Math.max(0, Math.min(100, ((cap.moyenne + 2) / 4) * 100));
   const jourParisDe = (iso: string) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date(iso));
   const pubs = ((semaine.data ?? []) as unknown as { id: string; plateforme: string; publie_le: string; sujet: { id: string; titre: string; format: string | null } | null }[])
     .filter((x) => { const j = jourParisDe(x.publie_le); return j >= lundi && j <= dimanche; });
@@ -56,6 +65,18 @@ export default async function TableauDeBord() {
           <span><span className="titre-carte block">La semaine</span><span className="secondaire discret">{pubs.length} publication{pubs.length > 1 ? "s" : ""} prévue{pubs.length > 1 ? "s" : ""}</span></span>
         </Link>
       </section>
+
+      <Link href="/pluralisme" className="carte mb-5 flex flex-col gap-4 no-underline sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <p className="bandeau mb-1">Pluralisme · le cap</p>
+          <p className="titre-carte">{cap.phrase}</p>
+          <p className="secondaire discret">{cap.n > 0 ? `${cap.n} sujet${cap.n > 1 ? "s" : ""} analysé${cap.n > 1 ? "s" : ""} · ${bandeDe(cap.moyenne).nom}` : "L'analyse démarre dès les premiers sujets traités."}</p>
+        </div>
+        <div className="relative h-3 w-full sm:w-72" aria-hidden>
+          <div className="bg-trait-papier absolute inset-0 rounded-pastille" />
+          {cap.n > 0 ? <div className="bg-jaune-signal border-encre absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-pastille border-2" style={{ left: `${positionCap}%` }} /> : null}
+        </div>
+      </Link>
 
       <div className="grid gap-5 md:grid-cols-2">
         <section className="carte" aria-labelledby="d1">

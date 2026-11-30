@@ -13,6 +13,7 @@ import { listerMembres } from "@/lib/equipe";
 import { exigerProfil } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/server";
 import { creerSujet } from "./actions";
+import { Bouton } from "@/components/ui/Bouton";
 
 export const metadata: Metadata = { title: "Banque de sujets" };
 
@@ -61,7 +62,7 @@ export default async function PageSujets({ searchParams }: { searchParams: Promi
         <div className="flex flex-wrap gap-2">
           <label className="sr-only" htmlFor="q">Rechercher</label>
           <input id="q" name="q" defaultValue={p.q ?? ""} placeholder="Rechercher un sujet…" className="champ min-w-60 flex-1" />
-          <button className="btn-primaire">Rechercher</button>
+          <Bouton className="btn-primaire">Rechercher</Bouton>
         </div>
         <details className="mt-3" open={Boolean(p.statut || p.format || p.concept || p.priorite)}>
           <summary className="corps-fort cursor-pointer">Plus de filtres</summary>

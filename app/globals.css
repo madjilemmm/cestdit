@@ -168,3 +168,40 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Fluidité : retours visuels immédiats ---------- */
+
+/* Bouton en cours : petit rond qui tourne. */
+@keyframes tourne { to { transform: rotate(360deg); } }
+.is-pending { cursor: progress; }
+.is-pending::after {
+  content: ""; width: 14px; height: 14px; flex: none;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: tourne 600ms linear infinite;
+}
+
+/* Cartes cliquables : un léger soulèvement au survol (pas d'ombre floue : la charte les interdit). */
+a.carte { transition: border-color 120ms ease, transform 120ms ease; }
+@media (hover: hover) { a.carte:hover { transform: translateY(-2px); } }
+.btn-primaire:hover { background: #1f3be0; border-color: #1f3be0; }
+
+/* Apparition douce du contenu à chaque page. */
+@keyframes apparait { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-entree { animation: apparait 220ms ease-out both; }
+
+/* Fenêtres : elles s'ouvrent en douceur. */
+dialog[open] { animation: apparait 180ms ease-out both; }
+dialog::backdrop { animation: fondu 180ms ease-out both; }
+@keyframes fondu { from { opacity: 0; } to { opacity: 1; } }
+
+/* Une carte qui disparaît (ignorée, mise de côté…) se replie tout de suite, sans attendre le serveur. */
+.carte-sortante { opacity: 0; transform: scale(0.98); max-height: 0; margin: 0 !important; padding-block: 0 !important; overflow: hidden; border-width: 0; transition: opacity 160ms ease, transform 160ms ease, max-height 260ms ease 80ms, padding 260ms ease 80ms; pointer-events: none; }
+
+/* Écran de chargement : des blocs qui respirent (pas de dégradé). */
+@keyframes respire { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.squelette { background: var(--trait-papier); border-radius: 14px; animation: respire 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-entree, dialog[open], dialog::backdrop, .is-pending::after, .squelette { animation: none; }
+  a.carte:hover { transform: none; }
+}

@@ -11,6 +11,8 @@ import { createClient } from "@/lib/supabase/server";
 import { BoutonActualiser } from "./BoutonActualiser";
 import { ChoixFormat } from "./ChoixFormat";
 import { ignorer, mettreEnVeille, remettreAuFlux, transformer } from "./actions";
+import { Bouton } from "@/components/ui/Bouton";
+import { CarteRapide } from "@/components/ui/CarteRapide";
 
 export const metadata: Metadata = { title: "Flux d'actualité" };
 export const maxDuration = 60;
@@ -92,7 +94,7 @@ export default async function PageFlux({
         <div className="flex flex-wrap gap-2">
           <label className="sr-only" htmlFor="q">Rechercher</label>
           <input id="q" name="q" defaultValue={p.q ?? ""} placeholder="Rechercher un mot, un nom…" className="champ min-w-60 flex-1" />
-          <button type="submit" className="btn-primaire">Rechercher</button>
+          <Bouton type="submit" className="btn-primaire">Rechercher</Bouton>
         </div>
         <details className="mt-3" open={Boolean(p.source || p.format || p.periode || p.tri === "date")}>
           <summary className="corps-fort cursor-pointer">Plus de filtres</summary>
@@ -143,7 +145,7 @@ export default async function PageFlux({
           {liste.map((d, i) => {
             const chaud = d.nb_sources >= seuilChaud;
             return (
-              <li key={d.id} className="carte flex items-start gap-3 sm:gap-4">
+              <CarteRapide key={d.id} className="carte flex items-start gap-3 sm:gap-4">
                 <span className="shrink-0"><Point valeur={Math.round(d.score)} libelle="" taille={44} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-3">
@@ -158,23 +160,23 @@ export default async function PageFlux({
                   {d.resume ? <p className="corps discret mb-3 line-clamp-2">{d.resume}</p> : null}
                   <div className="flex flex-wrap items-center gap-2">
                     {statut === "nouvelle" || statut === "veille" ? (
-                      <form action={transformer}>
+                      <form action={transformer} data-sortant>
                         <input type="hidden" name="id" value={d.id} />
-                        <button className="btn-primaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><Lightbulb size={16} strokeWidth={2.4} aria-hidden />Faire un sujet</button>
+                        <Bouton className="btn-primaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><Lightbulb size={16} strokeWidth={2.4} aria-hidden />Faire un sujet</Bouton>
                       </form>
                     ) : null}
                     {statut === "transformee" && d.sujet_id ? <Link href={`/sujets/${d.sujet_id}`} className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Voir le sujet</Link> : null}
                     {statut === "nouvelle" ? (
-                      <form action={mettreEnVeille}><input type="hidden" name="id" value={d.id} />
-                        <button className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><Eye size={16} strokeWidth={2.4} aria-hidden />Plus tard</button></form>
+                      <form action={mettreEnVeille} data-sortant><input type="hidden" name="id" value={d.id} />
+                        <Bouton className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><Eye size={16} strokeWidth={2.4} aria-hidden />Plus tard</Bouton></form>
                     ) : null}
                     {statut === "nouvelle" || statut === "veille" ? (
-                      <form action={ignorer}><input type="hidden" name="id" value={d.id} />
-                        <button className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><EyeOff size={16} strokeWidth={2.4} aria-hidden />Pas pour nous</button></form>
+                      <form action={ignorer} data-sortant><input type="hidden" name="id" value={d.id} />
+                        <Bouton className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><EyeOff size={16} strokeWidth={2.4} aria-hidden />Pas pour nous</Bouton></form>
                     ) : null}
                     {statut === "ignoree" || statut === "veille" ? (
-                      <form action={remettreAuFlux}><input type="hidden" name="id" value={d.id} />
-                        <button className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><Undo2 size={16} strokeWidth={2.4} aria-hidden />Remettre</button></form>
+                      <form action={remettreAuFlux} data-sortant><input type="hidden" name="id" value={d.id} />
+                        <Bouton className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><Undo2 size={16} strokeWidth={2.4} aria-hidden />Remettre</Bouton></form>
                     ) : null}
                     <span className="ml-auto flex items-center gap-3">
                       <StickerFormat format={d.format_suggere} hauteur={28} rang={i} />
@@ -182,7 +184,7 @@ export default async function PageFlux({
                     </span>
                   </div>
                 </div>
-              </li>
+              </CarteRapide>
             );
           })}
         </ul>

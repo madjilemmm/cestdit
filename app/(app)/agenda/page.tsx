@@ -9,6 +9,7 @@ import { formaterDateHeure } from "@/lib/constantes";
 import { exigerProfil } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterEvenement, supprimerEvenement } from "./actions";
+import { Bouton } from "@/components/ui/Bouton";
 
 export const metadata: Metadata = { title: "Agenda politique" };
 
@@ -66,7 +67,7 @@ export default async function PageAgenda({ searchParams }: { searchParams: Promi
                 </p>
               </div>
               <form action={supprimerEvenement}><input type="hidden" name="id" value={e.id} />
-                <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]">Retirer</button></form>
+                <Bouton className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]">Retirer</Bouton></form>
             </li>
           ))}
         </ul>

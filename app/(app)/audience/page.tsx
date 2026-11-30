@@ -9,6 +9,7 @@ import { PLATEFORMES, formaterDate, plateformePar } from "@/lib/constantes";
 import { exigerProfil } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterQuestion, changerStatutQuestion, questionEnSujet } from "./actions";
+import { Bouton } from "@/components/ui/Bouton";
 
 export const metadata: Metadata = { title: "Questions de l'audience" };
 
@@ -54,11 +55,11 @@ export default async function PageAudience({ searchParams }: { searchParams: Pro
               <div className="flex flex-wrap gap-2">
                 {q.sujet_id ? <Link href={`/sujets/${q.sujet_id}`} className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Voir le sujet</Link> : (
                   <form action={questionEnSujet}><input type="hidden" name="id" value={q.id} />
-                    <button className="btn-primaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><Lightbulb size={16} strokeWidth={2.4} aria-hidden />Transformer en sujet</button></form>
+                    <Bouton className="btn-primaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]"><Lightbulb size={16} strokeWidth={2.4} aria-hidden />Transformer en sujet</Bouton></form>
                 )}
-                {statut !== "traitee" && !q.sujet_id ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="traitee" /><button className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Marquer traitée</button></form> : null}
-                {statut !== "ecartee" ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="ecartee" /><button className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Écarter</button></form> : null}
-                {statut !== "nouvelle" ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="nouvelle" /><button className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Remettre en nouvelles</button></form> : null}
+                {statut !== "traitee" && !q.sujet_id ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="traitee" /><Bouton className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Marquer traitée</Bouton></form> : null}
+                {statut !== "ecartee" ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="ecartee" /><Bouton className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Écarter</Bouton></form> : null}
+                {statut !== "nouvelle" ? <form action={changerStatutQuestion}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="statut" value="nouvelle" /><Bouton className="btn-secondaire !min-h-11 lg:!min-h-10 !px-4 !text-[14px]">Remettre en nouvelles</Bouton></form> : null}
               </div>
             </li>
           ))}

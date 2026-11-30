@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { rafraichirFlux } from "@/lib/flux/refresh";
+import { analyserEnAttente } from "@/lib/ia/pluralisme";
 
 // Sur l'offre gratuite de Vercel, une fonction peut durer jusqu'à 60 s.
 export const maxDuration = 60;
@@ -25,7 +26,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ erreur: "Non autorisé." }, { status: 401 });
   }
   try {
-    return NextResponse.json(await rafraichirFlux());
+    const flux = await rafraichirFlux();
+    // Le même passage du cron analyse aussi l'équilibre des sujets traités (quelques-uns à la fois : quota gratuit).
+    const pluralisme = await analyserEnAttente(4).catch((e) => ({ analyses: 0, erreurs: [String(e?.message ?? e)] }));
+    return NextResponse.json({ ...flux, pluralisme });
   } catch (e) {
     console.error("flux/refresh", e);
     return NextResponse.json({ erreur: "Le rafraîchissement a échoué." }, { status: 500 });

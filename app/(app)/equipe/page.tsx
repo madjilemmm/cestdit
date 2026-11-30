@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { changerRole } from "./actions";
 import { BoutonRetirer } from "./BoutonRetirer";
 import { FormulaireInvitation } from "./FormulaireInvitation";
+import { Bouton } from "@/components/ui/Bouton";
 
 export const metadata: Metadata = { title: "Équipe" };
 
@@ -58,9 +59,9 @@ export default async function PageEquipe() {
                         <form action={changerRole} className="flex items-center gap-2">
                           <input type="hidden" name="id" value={m.id} />
                           <input type="hidden" name="role" value={m.role === "admin" ? "membre" : "admin"} />
-                          <button type="submit" className="btn-secondaire">
+                          <Bouton type="submit" className="btn-secondaire">
                             {m.role === "admin" ? "Passer membre" : "Passer admin"}
-                          </button>
+                          </Bouton>
                         </form>
                         <BoutonRetirer id={m.id} nom={nom} />
                       </div>

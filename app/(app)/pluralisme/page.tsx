@@ -1,163 +1,164 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Scale, TriangleAlert } from "lucide-react";
 import { Didascalie, DIDASCALIES } from "@/components/Didascalie";
 import { PageTitre } from "@/components/PageTitre";
-import { Fenetre } from "@/components/ui/Fenetre";
-import { FormulaireAction } from "@/components/ui/FormulaireAction";
-import { couleurGraphique } from "@/lib/constantes";
+import { PastilleStatut } from "@/components/PastilleStatut";
+import { BANDES, bandeDe, calculerCap, noteRetenue } from "@/lib/ia/cap";
+import { iaConfiguree } from "@/lib/ia/client";
 import { lireParametres } from "@/lib/parametres";
 import { exigerProfil } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/server";
-import { ajouterActeur, ajouterCamp, changerCamp, supprimerActeur } from "./actions";
+import { relancerAnalyse } from "./actions";
+import { BoutonAnalyser } from "./BoutonAnalyser";
+import { Citations } from "./Citations";
+import { CorrectionNote } from "./CorrectionNote";
+import { Bouton } from "@/components/ui/Bouton";
 
-export const metadata: Metadata = { title: "Baromètre de pluralisme" };
+export const metadata: Metadata = { title: "Pluralisme" };
+export const maxDuration = 60;
 
-type Camp = { id: string; nom: string; ordre: number };
-type Contenu = { id: string; titre: string; contenu_acteurs: { acteur: { id: string; nom: string; camp: Camp | null } | null }[] };
+type Analyse = {
+  sujet_id: string; score: number; score_manuel: number | null; explication: string; pistes: string | null;
+  methode: "ia" | "regles"; confiance: string | null; analyse_le: string;
+  sujet: { id: string; titre: string; statut: string; bloque: boolean; modifie_le: string } | null;
+};
 
-const MAX_POINTS = 80;
+const nombre = new Intl.NumberFormat("fr-FR", { signDisplay: "exceptZero", maximumFractionDigits: 1 });
 
 export default async function PagePluralisme() {
   await exigerProfil();
   const supabase = await createClient();
   const reglages = await lireParametres(supabase);
-  const jours = reglages.pluralisme_jours;
-  const depuis = new Date(Date.now() - jours * 86_400_000).toISOString();
+  const depuis = Date.now() - reglages.pluralisme_jours * 86_400_000;
 
-  const [{ data: camps }, { data: acteurs }, { data }] = await Promise.all([
-    supabase.from("camps").select("id, nom, ordre").order("ordre"),
-    supabase.from("acteurs_politiques").select("id, nom, type, camp_id").order("nom"),
-    supabase.from("sujets")
-      .select("id, titre, contenu_acteurs(acteur:acteurs_politiques(id, nom, camp:camps(id, nom, ordre)))")
-      .eq("statut", "publie").gte("modifie_le", depuis).order("modifie_le", { ascending: false }),
+  const [{ data }, { data: recents }] = await Promise.all([
+    supabase.from("analyses_pluralisme")
+      .select("sujet_id, score, score_manuel, explication, pistes, methode, confiance, analyse_le, sujet:sujets(id, titre, statut, bloque, modifie_le)")
+      .order("analyse_le", { ascending: false }).limit(150),
+    supabase.from("sujets").select("id, titre, statut, bloque").neq("statut", "idee").order("modifie_le", { ascending: false }).limit(60),
   ]);
-  const listeCamps = (camps ?? []) as Camp[];
-  const contenus = ((data ?? []) as unknown as Contenu[]).map((c) => ({ ...c, contenu_acteurs: c.contenu_acteurs ?? [] }));
+  const analyses = ((data ?? []) as unknown as Analyse[]).filter((a) => a.sujet && new Date(a.sujet.modifie_le).getTime() >= depuis);
+  const dejaNotes = new Set(((data ?? []) as unknown as Analyse[]).map((a) => a.sujet_id));
+  const enAttente = (recents ?? []).filter((s) => !dejaNotes.has(s.id as string)).slice(0, 8);
 
-  // Une « citation » = un parti ou une personnalité tagué dans un contenu publié.
-  const parCamp = new Map<string, number>();
-  let total = 0;
-  for (const c of contenus) for (const t of c.contenu_acteurs) {
-    const camp = t.acteur?.camp;
-    if (!camp) continue;
-    parCamp.set(camp.id, (parCamp.get(camp.id) ?? 0) + 1);
-    total++;
-  }
-  const lignes = listeCamps.map((c, i) => ({ ...c, n: parCamp.get(c.id) ?? 0, pct: total ? Math.round(((parCamp.get(c.id) ?? 0) / total) * 100) : 0, couleur: couleurGraphique(i) }));
+  const cap = calculerCap(analyses, reglages.pluralisme_ecart);
+  const dernieres = analyses.slice(0, 5);
+  const capRecent = calculerCap(dernieres, reglages.pluralisme_ecart);
+  const position = Math.max(0, Math.min(100, ((cap.moyenne + 2) / 4) * 100));
+  const zoneGauche = ((-reglages.pluralisme_ecart + 2) / 4) * 100;
+  const zoneLargeur = ((2 * reglages.pluralisme_ecart) / 4) * 100;
+  const maxBande = Math.max(1, ...Object.values(cap.repartition));
 
-  const alertes: string[] = [];
-  if (total >= reglages.pluralisme_min_mentions) {
-    for (const l of lignes) {
-      if (l.pct > reglages.pluralisme_seuil_haut) alertes.push(`« ${l.nom} » pèse ${l.pct} % des citations (seuil : ${reglages.pluralisme_seuil_haut} %). Pense à donner la parole à d'autres.`);
-      else if (l.nom !== "Autres" && l.pct < reglages.pluralisme_seuil_bas) alertes.push(`« ${l.nom} » ne pèse que ${l.pct} % des citations (seuil : ${reglages.pluralisme_seuil_bas} %). Cherche des voix à citer.`);
-    }
-  }
-  const nonTagues = contenus.filter((c) => c.contenu_acteurs.length === 0);
+  // Les pistes des contenus qui tirent dans le sens du déséquilibre.
+  const pistes = cap.tendance === "centre" ? [] : analyses
+    .filter((a) => a.pistes && Math.sign(noteRetenue(a)) === (cap.tendance === "gauche" ? -1 : 1))
+    .sort((a, b) => Math.abs(noteRetenue(b)) - Math.abs(noteRetenue(a))).slice(0, 3);
 
   return (
     <>
-      <PageTitre titre="Baromètre de pluralisme">
-        Qui on cite, et si l'équilibre tient. Un point = une citation.
+      <PageTitre titre="Pluralisme" action={<BoutonAnalyser />}>
+        Chaque sujet traité est lu automatiquement. Tu vois où tu penches et comment recentrer.
       </PageTitre>
 
-      {alertes.length > 0 ? (
-        <div role="alert" className="bg-orange-tampon text-encre rounded-carte mb-6 flex flex-col gap-1 px-5 py-4">
-          <p className="texte-fort flex items-center gap-2"><TriangleAlert size={20} strokeWidth={2.4} aria-hidden />L&apos;équilibre mérite un coup d&apos;œil</p>
-          {alertes.map((a) => <p key={a} className="corps-fort">{a}</p>)}
+      {!iaConfiguree() ? (
+        <div className="bg-jaune-signal rounded-carte mb-6 px-5 py-4">
+          <p className="corps-fort">L&apos;IA n&apos;est pas encore branchée : l&apos;analyse se base seulement sur les partis cités.</p>
+          <p className="secondaire mt-1">Une clé gratuite suffit : suis l&apos;étape « IA gratuite » du README.</p>
         </div>
       ) : null}
 
-      <section className="bg-encre text-papier rounded-carte mb-8 p-6" aria-labelledby="t-bar">
-        <h2 id="t-bar" className="titre-section mb-1">Répartition des citations</h2>
-        <p className="secondaire text-gris-note mb-5">{total} citation{total > 1 ? "s" : ""} · {contenus.length} contenu{contenus.length > 1 ? "s" : ""} publié{contenus.length > 1 ? "s" : ""}</p>
-        {total === 0 ? <p className="didascalie">{DIDASCALIES.vide}</p> : (
-          <ul className="flex flex-col gap-4">
-            {lignes.map((l) => (
-              <li key={l.id}>
-                <p className="corps-fort mb-2 flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-2">
-                    <span className="inline-block size-3 rounded-pastille" style={{ background: l.couleur }} aria-hidden />{l.nom}
-                  </span>
-                  <span>{l.n} · {l.pct} %</span>
-                </p>
-                <div className="flex flex-wrap items-center gap-1.5" role="img" aria-label={`${l.nom} : ${l.n} citations`}>
-                  {Array.from({ length: Math.min(l.n, MAX_POINTS) }).map((_, k) => (
-                    <span key={k} className="inline-block size-4 rounded-pastille" style={{ background: l.couleur }} />
-                  ))}
-                  {l.n > MAX_POINTS ? <span className="secondaire text-gris-note">+{l.n - MAX_POINTS}</span> : null}
-                  {l.n === 0 ? <span className="inline-block size-4 rounded-pastille bg-encre-douce" aria-hidden /> : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <section className="bg-encre text-papier rounded-carte mb-8 p-6 sm:p-8" aria-labelledby="t-cap">
+        <p className="bandeau text-gris-note mb-3">Le cap · {reglages.pluralisme_jours} derniers jours</p>
+        <h2 id="t-cap" className="titre-section mb-2">{cap.phrase}</h2>
+        <p className="corps text-papier mb-6 max-w-2xl">{cap.conseil}</p>
 
-      <section className="mb-8" aria-labelledby="t-tags">
-        <h2 id="t-tags" className="titre-section mb-3">Contenus publiés</h2>
-        {contenus.length === 0 ? <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie>
-          <p className="secondaire discret mt-2">Dès qu&apos;un contenu passe en « Publié », tague ici ceux qu&apos;il cite (depuis sa fiche).</p></div> : (
-          <ul className="flex flex-col gap-3">
-            {contenus.map((c) => (
-              <li key={c.id}>
-                <Link href={`/sujets/${c.id}`} className="carte flex flex-wrap items-center justify-between gap-3 no-underline !p-5">
-                  <span className="titre-carte">{c.titre}</span>
-                  {c.contenu_acteurs.length === 0
-                    ? <span className="pastille pastille-jaune">À tagguer</span>
-                    : <span className="secondaire discret">{c.contenu_acteurs.map((t) => t.acteur?.nom).filter(Boolean).join(" · ")}</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        {nonTagues.length > 0 ? <p className="secondaire discret mt-3">{nonTagues.length} contenu{nonTagues.length > 1 ? "s" : ""} sans citation taguée : le baromètre ne les compte pas.</p> : null}
-      </section>
-
-      <section aria-labelledby="t-gerer">
-        <h2 id="t-gerer" className="titre-section mb-3">Les partis et personnalités</h2>
-        <div className="mb-4 flex flex-wrap gap-3">
-          <Fenetre bouton="Ajouter un parti ou une personnalité" titre="Nouveau">
-            <FormulaireAction action={ajouterActeur} envoyer="Ajouter">
-              <div><label className="etiquette" htmlFor="nom">Nom</label><input id="nom" name="nom" required className="champ" /></div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div><label className="etiquette" htmlFor="type">Type</label>
-                  <select id="type" name="type" className="champ"><option value="parti">Parti</option><option value="personnalite">Personnalité</option></select></div>
-                <div><label className="etiquette" htmlFor="camp_id">Camp</label>
-                  <select id="camp_id" name="camp_id" className="champ"><option value="">Sans camp</option>{listeCamps.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}</select></div>
-              </div>
-            </FormulaireAction>
-          </Fenetre>
-          <Fenetre variante="secondaire" bouton="Ajouter un camp" titre="Nouveau camp">
-            <FormulaireAction action={ajouterCamp} envoyer="Ajouter">
-              <div><label className="etiquette" htmlFor="nom-camp">Nom du camp</label><input id="nom-camp" name="nom" required className="champ" /></div>
-              <p className="secondaire discret">Il se place tout à droite de l&apos;axe.</p>
-            </FormulaireAction>
-          </Fenetre>
+        <div className="mb-2 relative h-4" role="img" aria-label={`Orientation moyenne : ${nombre.format(cap.moyenne)} sur une échelle de -2 à +2`}>
+          <div className="bg-encre-douce absolute inset-0 rounded-pastille" />
+          <div className="bg-gris-note absolute inset-y-0 rounded-pastille opacity-60" style={{ left: `${zoneGauche}%`, width: `${zoneLargeur}%` }} />
+          {cap.n > 0 ? (
+            <div className="bg-jaune-signal border-papier absolute top-1/2 size-7 -translate-x-1/2 -translate-y-1/2 rounded-pastille border-4 transition-[left] duration-500" style={{ left: `${position}%` }} />
+          ) : null}
         </div>
-        <details className="carte">
-          <summary className="titre-carte flex cursor-pointer items-center gap-2"><Scale size={20} strokeWidth={2.4} aria-hidden />Voir et classer ({(acteurs ?? []).length})</summary>
-          <ul className="mt-4 flex flex-col gap-2">
-            {(acteurs ?? []).map((a) => (
-              <li key={a.id} className="border-trait-papier flex flex-wrap items-center justify-between gap-3 border-b-2 pb-2">
-                <span className="corps-fort">{a.nom} <span className="secondaire discret">· {a.type === "parti" ? "parti" : "personnalité"}</span></span>
-                <span className="flex flex-wrap items-center gap-2">
-                  <form action={changerCamp} className="flex items-center gap-2">
-                    <input type="hidden" name="id" value={a.id} />
-                    <label className="sr-only" htmlFor={`camp-${a.id}`}>Camp de {a.nom}</label>
-                    <select id={`camp-${a.id}`} name="camp_id" defaultValue={a.camp_id ?? ""} className="champ !min-h-11 lg:!min-h-9 !w-auto !py-1">
-                      <option value="">Sans camp</option>{listeCamps.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
-                    </select>
-                    <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]">Classer</button>
-                  </form>
-                  <form action={supprimerActeur}><input type="hidden" name="id" value={a.id} />
-                    <button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]" aria-label={`Supprimer ${a.nom}`}>Supprimer</button></form>
-                </span>
-              </li>
+        <div className="secondaire text-gris-note relative mb-6 flex justify-between font-bold" aria-hidden>
+          {BANDES.map((b) => <span key={b.id}>{b.court}</span>)}
+        </div>
+
+        {cap.n === 0 ? <p className="didascalie">{DIDASCALIES.vide}</p> : (
+          <>
+            <p className="corps-fort mb-4">
+              {cap.n} sujet{cap.n > 1 ? "s" : ""} analysé{cap.n > 1 ? "s" : ""} · moyenne {nombre.format(cap.moyenne)} ({cap.bande.nom})
+              {dernieres.length >= 3 && capRecent.tendance !== cap.tendance ? ` · tes ${dernieres.length} derniers : ${capRecent.tendance === "centre" ? "centrés" : `vers la ${capRecent.tendance}`}` : ""}
+            </p>
+            <ul className="flex flex-col gap-2">
+              {BANDES.map((b) => (
+                <li key={b.id} className="grid grid-cols-[8.5rem_1fr_2rem] items-center gap-3">
+                  <span className="secondaire text-papier font-bold">{b.nom}</span>
+                  <span className="flex flex-wrap gap-1.5" role="img" aria-label={`${cap.repartition[b.id]} sujets`}>
+                    {Array.from({ length: Math.min(cap.repartition[b.id], 30) }).map((_, i) => <span key={i} className="bg-jaune-signal inline-block size-3.5 rounded-pastille" />)}
+                    {cap.repartition[b.id] === 0 ? <span className="bg-encre-douce inline-block size-3.5 rounded-pastille" /> : null}
+                  </span>
+                  <span className="secondaire text-gris-note text-right" style={{ opacity: cap.repartition[b.id] / maxBande > 0 ? 1 : 0.6 }}>{cap.repartition[b.id]}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      {pistes.length > 0 ? (
+        <section className="carte mb-8" aria-labelledby="t-pistes">
+          <h2 id="t-pistes" className="titre-carte mb-3">Pour recentrer</h2>
+          <ul className="flex flex-col gap-3">
+            {pistes.map((a) => (
+              <li key={a.sujet_id} className="corps"><Link href={`/sujets/${a.sujet_id}`} className="corps-fort underline underline-offset-4">{a.sujet!.titre}</Link><br />{a.pistes}</li>
             ))}
           </ul>
-        </details>
+        </section>
+      ) : null}
+
+      <section className="mb-8" aria-labelledby="t-liste">
+        <h2 id="t-liste" className="titre-section mb-3">Sujet par sujet</h2>
+        {analyses.length === 0 ? (
+          <div className="carte"><Didascalie>{DIDASCALIES.vide}</Didascalie>
+            <p className="corps discret mt-2">Les sujets sont analysés dès qu&apos;ils passent de l&apos;idée à la recherche, au script… Clique sur « Analyser maintenant » pour lancer.</p></div>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {analyses.map((a) => {
+              const note = noteRetenue(a);
+              return (
+                <li key={a.sujet_id} className="carte flex flex-col gap-3 !p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Link href={`/sujets/${a.sujet_id}`} className="titre-carte min-w-48 flex-1 no-underline hover:underline">{a.sujet!.titre}</Link>
+                    <PastilleStatut statut={a.sujet!.statut} bloque={a.sujet!.bloque} />
+                    <span className="pastille pastille-encre">{bandeDe(note).nom} · {nombre.format(note)}</span>
+                  </div>
+                  <p className="corps">{a.explication}</p>
+                  {a.pistes ? <p className="corps discret">Pour rééquilibrer : {a.pistes}</p> : null}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="secondaire discret">
+                      {a.methode === "ia" ? "Analysé par l'IA" : "Analyse simple (partis cités)"}
+                      {a.confiance ? ` · confiance ${a.confiance}` : ""}{a.score_manuel !== null ? " · corrigé par l'équipe" : ""}
+                    </span>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <CorrectionNote id={a.sujet_id} valeur={a.score_manuel} />
+                      <form action={relancerAnalyse}><input type="hidden" name="id" value={a.sujet_id} />
+                        <Bouton className="btn-secondaire !min-h-11 !px-4 !text-[14px] lg:!min-h-9">Relancer</Bouton></form>
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {enAttente.length > 0 ? (
+          <p className="secondaire discret mt-4">En attente d&apos;analyse : {enAttente.map((s) => s.titre).join(" · ")}</p>
+        ) : null}
       </section>
+
+      <details className="carte">
+        <summary className="titre-carte cursor-pointer">Voir le détail des partis cités</summary>
+        <div className="mt-6"><Citations /></div>
+      </details>
     </>
   );
 }

@@ -7,6 +7,7 @@ import { FormulaireAction } from "@/components/ui/FormulaireAction";
 import { exigerProfil } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterVoix, supprimerVoix } from "./actions";
+import { Bouton } from "@/components/ui/Bouton";
 
 export const metadata: Metadata = { title: "Voix des jeunes" };
 
@@ -69,7 +70,7 @@ export default async function PageVoix({ searchParams }: { searchParams: Promise
                 <span className="pastille !min-h-5 !text-[12px]">{v.type === "temoignage" ? "Témoignage" : "Micro-trottoir"}</span>
               </div>
               <form action={supprimerVoix} className="mt-2 self-end">
-                <input type="hidden" name="id" value={v.id} /><button className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]">Retirer</button>
+                <input type="hidden" name="id" value={v.id} /><Bouton className="btn-secondaire !min-h-11 lg:!min-h-9 !px-3 !text-[14px]">Retirer</Bouton>
               </form>
             </li>
           ))}

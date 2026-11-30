@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { exigerProfil, messageErreur, texte, type Etat } from "@/lib/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -26,5 +27,16 @@ export async function enregistrerScript(_p: Etat, f: FormData): Promise<Etat> {
   if (error) return { erreur: messageErreur(error) };
   revalidatePath(`/scripts/${sujetId}`);
   revalidatePath("/scripts");
+  // Si le sujet est déjà en relecture ou plus loin, son équilibre est réanalysé en arrière-plan.
+  after(async () => {
+    try {
+      const { createAdminClient } = await import("@/lib/supabase/admin");
+      const { data } = await createAdminClient().from("sujets").select("statut").eq("id", sujetId).maybeSingle();
+      if (data && ["relecture", "valide", "publie"].includes(data.statut)) {
+        const { analyserSujet } = await import("@/lib/ia/pluralisme");
+        await analyserSujet(sujetId);
+      }
+    } catch (e) { console.error("analyse auto", e); }
+  });
   return { ok: "Script enregistré." };
 }

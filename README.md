@@ -4,7 +4,7 @@ Site interne, privé, pour piloter la production du média. Gratuit de bout en b
 Next.js + Supabase (offre gratuite) + Vercel (offre Hobby) + GitHub Actions.
 
 > **Où en est le projet ?** Tous les modules sont là : connexion, équipe, flux d'actualité, sujets, pipeline,
-> calendrier, scripts, sources & fact-checking, baromètre de pluralisme, corrections, agenda, promesses,
+> calendrier, scripts, sources & fact-checking, baromètre de pluralisme, agenda,
 > voix des jeunes, questions de l'audience, stats, contacts, ressources de marque, paramètres.
 
 ---
@@ -23,6 +23,7 @@ Supabase héberge la base de données et les comptes de connexion.
 2. Ouvre le fichier `supabase/migrations/0001_schema_initial.sql`, copie tout, colle, clique **Run**.
 3. Tu dois voir « Success ». (À ne faire qu'une seule fois.)
 4. Recommence avec `supabase/migrations/0002_camps_partis_flux.sql` : elle ajoute les camps (de gauche à droite), 27 partis, les mots-clés du score et les sources RSS.
+5. Puis `supabase/migrations/0003_analyse_pluralisme.sql` : elle ajoute l'analyse automatique du pluralisme.
 
 > **RLS**, c'est quoi ? *Row Level Security* : c'est la base de données elle-même qui refuse
 > l'accès à quelqu'un qui n'est pas connecté. Même si on se trompait dans le site, la base resterait fermée.
@@ -91,6 +92,7 @@ Remplis `.env.local` avec les clés ci-dessus. Ce fichier n'est jamais envoyé s
 | `SUPABASE_SERVICE_ROLE_KEY` | Clé secrète (inviter, retirer, flux) | **non** |
 | `NEXT_PUBLIC_SITE_URL` | Adresse du site | oui |
 | `CRON_SECRET` | Secret du rafraîchissement du flux (étape 2) | **non** |
+| `LLM_API_KEY` | Clé de l'IA gratuite (pluralisme), facultative | **non** |
 
 ## 3. Lancer le site chez toi
 
@@ -145,12 +147,29 @@ Vercel gratuit ne permet qu'une tâche planifiée par jour. GitHub Actions (grat
 - Le bouton « Actualiser » du flux fait la même chose à la main.
 - Si un média ne répond pas (certains bloquent les lectures automatiques), la page **Flux → Gérer les sources RSS** montre sa dernière erreur.
 
-## 8. Ce qui est volontairement simple
+## 8. IA gratuite pour le pluralisme
+
+Le site lit chaque sujet traité (angle, script, citations) et note l'orientation de son **traitement** :
+de -2 (extrême gauche) à +2 (extrême droite), 0 = centre. Il en déduit où tu penches et comment recentrer.
+L'analyse se lance **toute seule** quand un sujet passe en relecture, quand son script change, et à chaque passage du cron.
+
+Sans clé, le site fait une « analyse simple » d'après les partis cités. Avec une clé gratuite, c'est une vraie IA :
+
+1. Va sur <https://console.groq.com>, crée un compte (gratuit, sans carte bancaire), puis **API Keys → Create API Key**.
+2. Sur Vercel, ajoute la variable `LLM_API_KEY` avec cette clé, puis redéploie.
+3. C'est tout : le site choisit le meilleur modèle gratuit disponible.
+
+Bon à savoir :
+- **Le texte des sujets analysés est envoyé à l'IA** (jamais les « Voix des jeunes »). Ne mets pas d'information confidentielle dans un script.
+- Le quota gratuit est limité. Si la limite est atteinte, le site le dit et reprend plus tard tout seul.
+- Une IA peut se tromper : chaque note est expliquée, et tu peux la **corriger à la main** (la correction prime).
+- Autre fournisseur gratuit compatible (Mistral, OpenRouter, Gemini…) : ajoute `LLM_API_URL` et `LLM_MODEL`.
+
+## 9. Ce qui est volontairement simple
 
 - **Le score du flux** vient de règles (mots-clés, nombre de médias, fraîcheur), pas d'une IA. Tout se règle dans **Paramètres** (réservé aux admins).
 - **Agenda politique** : saisie à la main. Aucune source gratuite d'import n'est branchée.
-- **Photos de personnalités** : le baromètre compte les citations par camp ; il n'affiche pas de photos.
-- **Camps et partis** : le classement de départ est modifiable dans **Baromètre de pluralisme**. Aucune couleur n'est liée à un parti ; les couleurs des graphiques tournent chaque semaine.
+- **Camps et partis** : le classement de départ est modifiable dans **Pluralisme → détail des partis cités**. Aucune couleur n'est liée à un parti ; les couleurs des graphiques tournent chaque semaine.
 
 ---
 
