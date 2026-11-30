@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Mises à jour du site : un onglet resté ouvert sur l'ancienne version se recharge proprement au lieu de planter.
+  deploymentId: process.env.VERCEL_DEPLOYMENT_ID,
   experimental: {
     // Moins de JavaScript à télécharger : on n'embarque que les icônes utilisées.
     optimizePackageImports: ["lucide-react"],
