@@ -10,10 +10,7 @@ const PAGES_PUBLIQUES = ["/login", "/mot-de-passe-oublie", "/auth/confirm"];
  */
 const API_AVEC_SECRET = ["/api/flux/refresh"];
 
-// Important : Next.js n'intègre les variables NEXT_PUBLIC_* au site que si elles sont écrites
-// en toutes lettres (process.env.NEXT_PUBLIC_X). Un accès par nom dynamique donnerait « undefined ».
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+import { ressembleAUnProjetSupabase, SUPABASE_ANON_KEY, SUPABASE_URL, SUPABASE_URL_BRUTE } from "./config";
 
 /** Réponse claire (et fermée) quand le site est mal configuré, au lieu d'un plantage opaque. */
 function configurationIncomplete(manquantes: string[]) {
@@ -24,23 +21,14 @@ function configurationIncomplete(manquantes: string[]) {
   );
 }
 
-function adresseValide(valeur: string | undefined): boolean {
-  try {
-    const u = new URL(valeur ?? "");
-    return u.protocol === "https:" || u.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
-
 export async function updateSession(request: NextRequest) {
   const manquantes = [
-    ...(SUPABASE_URL ? [] : ["NEXT_PUBLIC_SUPABASE_URL"]),
+    ...(SUPABASE_URL_BRUTE ? [] : ["NEXT_PUBLIC_SUPABASE_URL"]),
     ...(SUPABASE_ANON_KEY ? [] : ["NEXT_PUBLIC_SUPABASE_ANON_KEY"]),
   ];
   if (manquantes.length > 0) return configurationIncomplete(manquantes);
 
-  if (!adresseValide(SUPABASE_URL)) {
+  if (!SUPABASE_URL || !ressembleAUnProjetSupabase(SUPABASE_URL)) {
     return new NextResponse(
       "NEXT_PUBLIC_SUPABASE_URL n'est pas une adresse valide.\n" +
         "Elle doit ressembler à https://abcdefgh.supabase.co (avec https://, sans guillemets ni espace).\n" +
